@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Domyślnie opis tematu jest wymagany
   textareaZakres.setAttribute("required", "required");
 
-  // 2. Asynchroniczna wysyłka formularza (AJAX bez przeładowania)
+  // 2. Asynchroniczna wysyłka formularza do Make.com (AJAX)
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const submitBtn = form.querySelector('button[type="submit"]');
