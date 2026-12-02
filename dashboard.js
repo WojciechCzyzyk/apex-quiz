@@ -104,6 +104,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("user-email-label").textContent = user.email;
 
   await ensureUserProfile(user);
+  await claimPendingTempQuiz(user.uid);
   await loadUserQuizzes(user.uid);
 });
 
@@ -338,3 +339,27 @@ function openCheatsheet(quiz) {
 
 document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
 document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
+
+// 6. AUTO-PRZEJĘCIE TYMCZASOWEGO QUIZU PO ZALOGOWANIU (Try-Before-You-Buy)
+async function claimPendingTempQuiz(uid) {
+  const raw = sessionStorage.getItem("apex_temp_quiz");
+  if (!raw) return;
+  try {
+    const tempQuiz = JSON.parse(raw);
+    sessionStorage.removeItem("apex_temp_quiz");
+    if (!tempQuiz || !Array.isArray(tempQuiz.pytania)) return;
+    await addDoc(collection(db, "quizzes"), {
+      ownerUid: uid,
+      tytul: tempQuiz.tytul || "Mój Quiz",
+      przedmiot: tempQuiz.przedmiot || "Ogólny",
+      klasa: tempQuiz.klasa || "4-6",
+      opis: tempQuiz.opis || "",
+      createdAtMs: Date.now(),
+      pytania: tempQuiz.pytania,
+      sciagawka_html: tempQuiz.sciagawka_html || ""
+    });
+  } catch (err) {
+    console.warn("Błąd zapisu tymczasowego quizu:", err);
+  }
+}
+
