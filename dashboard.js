@@ -127,7 +127,8 @@ async function ensureUserProfile(user) {
     const labels = {
       free: "Start (1. quiz 0 zł)",
       monthly: "Abonament Miesięczny",
-      yearly: "Pakiet Rok Szkolny"
+      yearly: "Pakiet Rok Szkolny",
+      pro: "Konto PRO (Bez limitu)
     };
     planBadge.textContent = labels[data.plan] || "Start (1. quiz 0 zł)";
   }
