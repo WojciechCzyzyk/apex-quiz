@@ -340,14 +340,29 @@ function openCheatsheet(quiz) {
 document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
 document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
 
-// 6. AUTO-PRZEJĘCIE TYMCZASOWEGO QUIZU PO ZALOGOWANIU (Try-Before-You-Buy)
+// 6. AUTO-PRZEJĘCIE TYMCZASOWEGO QUIZU Z KONTROLĄ LIMITU (1. quiz za 0 zł w planie free)
 async function claimPendingTempQuiz(uid) {
   const raw = sessionStorage.getItem("apex_temp_quiz");
   if (!raw) return;
+
   try {
     const tempQuiz = JSON.parse(raw);
     sessionStorage.removeItem("apex_temp_quiz");
     if (!tempQuiz || !Array.isArray(tempQuiz.pytania)) return;
+
+    // Sprawdzamy plan użytkownika i liczbę już zapisanych quizów
+    const userSnap = await getDoc(doc(db, "users", uid));
+    const userPlan = userSnap.exists() ? (userSnap.data().plan || "free") : "free";
+    const existingSnap = await getDocs(query(collection(db, "quizzes"), where("ownerUid", "==", uid)));
+
+    if (userPlan === "free" && existingSnap.size >= 1) {
+      const banner = document.createElement("div");
+      banner.style.cssText = "background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fde68a; padding:14px 16px; border-radius:10px; margin-bottom:16px; font-size:0.92rem;";
+      banner.innerHTML = `🎁 <strong>Wykorzystałeś już swój 1 darmowy quiz startowy (0 zł)!</strong><br>Aby zapisać kolejny quiz („${tempQuiz.tytul}”) i odblokować nielimitowane zestawy z podręcznika, aktywuj <strong>Abonament Miesięczny (9,90 zł)</strong> lub <strong>Karnet Rok Szkolny (49,90 zł)</strong>.`;
+      dashboardSection.insertBefore(banner, dashboardSection.firstChild);
+      return;
+    }
+
     await addDoc(collection(db, "quizzes"), {
       ownerUid: uid,
       tytul: tempQuiz.tytul || "Mój Quiz",
@@ -362,4 +377,5 @@ async function claimPendingTempQuiz(uid) {
     console.warn("Błąd zapisu tymczasowego quizu:", err);
   }
 }
+
 
