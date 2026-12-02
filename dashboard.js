@@ -6,7 +6,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut
-} from "https://gstatic.com";
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   doc,
   getDoc,
@@ -17,7 +17,7 @@ import {
   getDocs,
   addDoc,
   serverTimestamp
-} from "https://gstatic.com";
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";  
 
 const authSection = document.getElementById("auth-section");
 const dashboardSection = document.getElementById("dashboard-section");
