@@ -165,10 +165,15 @@ async function loadUserQuizzes(uid) {
   const snapshot = await getDocs(q);
   userQuizzes = [];
 
-  snapshot.forEach((docSnap) => {
+   snapshot.forEach((docSnap) => {
     userQuizzes.push({ id: docSnap.id, ...docSnap.data() });
   });
+
+  userQuizzes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  renderQuizzesGrid();
+}
 //------------------------renderQuizzesGrid-------------------------------------------------
+
  function renderQuizzesGrid() {
   quizzesCountEl.textContent = userQuizzes.length;
   quizzesGrid.innerHTML = "";
