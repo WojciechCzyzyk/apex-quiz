@@ -1,3 +1,5 @@
+import { APEX_CONFIG, compressImagesBatch } from "./apex-config.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const tabButtons = document.querySelectorAll(".tab-btn");
   const panelOpis = document.getElementById("panel-opis");
