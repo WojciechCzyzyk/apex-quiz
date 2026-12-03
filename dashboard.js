@@ -183,6 +183,8 @@ function renderQuizzesGrid() {
     tile.className = "quiz-tile";
     const count = Array.isArray(quiz.pytania) ? quiz.pytania.length : 0;
 
+    const canDelete = currentUserPlan !== "free";
+    
     tile.innerHTML = `
       <div>
         <div class="quiz-meta">
@@ -195,12 +197,28 @@ function renderQuizzesGrid() {
       <div class="quiz-tile-actions">
         <button class="btn-primary btn-play" type="button">🚀 Uruchom Quiz</button>
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
+        ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
     `;
 
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
     tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
+
+    const delBtn = tile.querySelector(".btn-del");
+    if (delBtn) {
+      delBtn.addEventListener("click", async () => {
+        if (!confirm(`Czy na pewno usunąć quiz „${quiz.tytul}”?`)) return;
+        try {
+          await deleteDoc(doc(db, "quizzes", quiz.id));
+          await loadUserQuizzes(currentUser.uid);
+        } catch (err) {
+          alert("Nie udało się usunąć quizu: " + err.message);
+        }
+      });
+    }
+
     quizzesGrid.appendChild(tile);
+
   });
 }
 // 3. PRZYCISK UAT: DODANIE PRZYKŁADOWEGO QUIZU DO FIRESTORE
