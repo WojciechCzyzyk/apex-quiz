@@ -128,15 +128,36 @@
             </div>
           </div>
 
-          <div class="form-group">
+                 <!-- PRZEŁĄCZNIK TRYBU WEJŚCIA -->
+          <div class="tabs" style="margin-bottom: 12px;">
+            <button type="button" class="tab-btn dash-tab-btn active" data-mode="opis">✍️ Z opisu tematu</button>
+            <button type="button" class="tab-btn dash-tab-btn" data-mode="zdjecia">📸 Ze zdjęć podręcznika</button>
+          </div>
+          <input type="hidden" id="dash-tryb" value="Z opisu tematu">
+
+          <!-- PANEL A: OPIS TEMATU -->
+          <div id="dash-panel-opis" class="form-group">
             <label for="dash-zakres">Temat sprawdzianu i szczegóły *</label>
             <textarea id="dash-zakres" rows="3" placeholder="Opisz dział, np. Budowa komórki roślinnej i zwierzęcej, funkcje organelli." required></textarea>
+          </div>
+
+          <!-- PANEL B: ZDJĘCIA PODRĘCZNIKA -->
+          <div id="dash-panel-zdjecia" class="form-group hidden">
+            <label for="dash-zdjecia-input" id="dash-zdjecia-label">Wybierz zdjęcia stron z podręcznika *</label>
+            <input type="file" id="dash-zdjecia-input" accept="image/*" multiple style="padding: 10px; background: #0d1117; border: 1px dashed #56d364; border-radius: 8px; width: 100%; color: #e6edf3;">
+            <p id="dash-zdjecia-info" class="muted-text" style="margin-top: 6px; font-size: 0.85rem;">
+              Zdjęcia zostaną automatycznie zmniejszone i skompresowane przed wysyłką.
+            </p>
+            <label for="dash-uwagi-zdjecia" style="margin-top: 10px;">Na co zwrócić szczególną uwagę? (opcjonalnie)</label>
+            <input type="text" id="dash-uwagi-zdjecia" placeholder="np. Tylko temat o układzie pokarmowym, bez zadań z gwiazdką">
           </div>
 
           <button type="submit" id="btn-dash-generate" class="btn-primary btn-full">
             🚀 Generuj i zapisz na moim pulpicie →
           </button>
           <p id="dash-creator-status" class="form-status"></p>
+
+          <!----------- koniec formlarza ----------- > 
         </form>
       </div>
 
