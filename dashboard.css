@@ -479,3 +479,40 @@
     display: none !important;
   }
 }
+
+/* Odznaka Konto PRO */
+.plan-pro {
+  color: #fbbf24 !important;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+}
+
+/* Wbudowany generator quizów wewnątrz Pulpitu */
+.dash-creator-card {
+  background: #161b22;
+  border: 2px solid #56d364;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.dash-creator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dash-creator-header h4 {
+  margin: 0;
+  color: #56d364;
+  font-size: 1.1rem;
+}
+
+.dash-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
