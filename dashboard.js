@@ -112,27 +112,39 @@ async function ensureUserProfile(user) {
   const userRef = doc(db, "users", user.uid);
   const snap = await getDoc(userRef);
   const planBadge = document.getElementById("user-plan-badge");
+  const hasProInvite = localStorage.getItem("apex_unlock_pro") === "1";
+
+  const labels = {
+    free: "Start (1. quiz 0 zł)",
+    monthly: "Abonament Miesięczny",
+    yearly: "Pakiet Rok Szkolny",
+    pro: "👑 Konto PRO (Bez limitu)"
+  };
 
   if (!snap.exists()) {
+    const startPlan = hasProInvite ? "pro" : "free";
     await setDoc(userRef, {
       email: user.email,
       imie_ucznia: user.displayName || "",
-      plan: "free",
+      plan: startPlan,
       darmowy_quiz_uzyty: false,
       utworzono: serverTimestamp()
     });
-    planBadge.textContent = "Start (1. quiz 0 zł)";
+    if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
+    planBadge.textContent = labels[startPlan];
   } else {
     const data = snap.data();
-    const labels = {
-      free: "Start (1. quiz 0 zł)",
-      monthly: "Abonament Miesięczny",
-      yearly: "Pakiet Rok Szkolny",
-      pro: "Konto PRO (Bez limitu)
-    };
-    planBadge.textContent = labels[data.plan] || "Start (1. quiz 0 zł)";
+    let currentPlan = data.plan || "free";
+
+    if (hasProInvite && currentPlan !== "pro") {
+      currentPlan = "pro";
+      await setDoc(userRef, { plan: "pro" }, { merge: true });
+    }
+    if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
+    planBadge.textContent = labels[currentPlan] || labels.free;
   }
 }
+
 
 async function loadUserQuizzes(uid) {
   const q = query(collection(db, "quizzes"), where("ownerUid", "==", uid));
