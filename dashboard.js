@@ -499,7 +499,7 @@ dashForm.addEventListener("submit", async (e) => {
   btn.disabled = true;
   dashStatus.textContent = "";
 
-  try {
+    try {
     const userSnap = await getDoc(doc(db, "users", currentUser.uid));
     const userPlan = userSnap.exists() ? (userSnap.data().plan || "free") : "free";
     const isPro = userPlan !== "free";
