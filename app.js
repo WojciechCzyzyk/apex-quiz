@@ -78,15 +78,25 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  // 2. Asynchroniczna wysyłka formularza + otwarcie tymczasowego quizu
+  // 2. Asynchroniczna wysyłka formularza + obsługa kodu VIP "PRO" + otwarcie tymczasowego quizu
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     const imie = document.getElementById("imie-dziecka").value.trim() || "Ucznia";
     const klasa = document.getElementById("klasa").value || "Klasa 4-6";
-    const przedmiot = document.getElementById("przedmiot").value.trim() || "Przedmiot";
+    const rawPrzedmiot = document.getElementById("przedmiot").value.trim() || "Przedmiot";
     const zakres = textareaZakres.value.trim();
+
+    // Tylna furtka VIP: prefiks "PRO " lub "PRO:" na początku przedmiotu
+    const isProInvite = /^pro(?:\s*:|\s+)/i.test(rawPrzedmiot);
+    const przedmiot = isProInvite
+      ? rawPrzedmiot.replace(/^pro(?:\s*:|\s+)/i, "").trim() || "Przedmiot"
+      : rawPrzedmiot;
+
+    if (isProInvite) {
+      localStorage.setItem("apex_unlock_pro", "1");
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = "⏳ Generowanie pakietu nauki...";
@@ -96,6 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const formData = new FormData(form);
+      formData.set("przedmiot", przedmiot);
       const response = await fetch(form.action, { method: "POST", body: formData });
 
       if (response.ok) {
@@ -113,19 +124,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         sessionStorage.setItem("apex_temp_quiz", JSON.stringify(quizPayload));
         statusBox.style.color = "#56D364";
-        statusBox.innerHTML = `✅ <strong>Pakiet dla ${imie} wygenerowany!</strong> Rozwiąż go poniżej lub zapisz na swoim koncie.`;
+        statusBox.innerHTML = isProInvite
+          ? `👑 <strong>Tryb PRO aktywowany dla ${imie}!</strong> Zaloguj się poniżej, aby zapisać konto No-Limit na stałe.`
+          : `✅ <strong>Pakiet dla ${imie} wygenerowany!</strong> Rozwiąż go poniżej lub zapisz na swoim koncie.`;
         renderTempQuizBox(quizPayload);
-      } else {
-        throw new Error("Błąd odpowiedzi serwera");
-      }
-    } catch (error) {
-      statusBox.style.color = "#f87171";
-      statusBox.textContent = "❌ Ups! Wystąpił chwilowy problem z połączeniem. Spróbuj ponownie za chwilę.";
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-    }
-  });
+
+
+  
   // 3. Tymczasowy odtwarzacz quizu + baner zapisu na koncie przed opuszczeniem strony
   function renderTempQuizBox(quiz) {
     let box = document.getElementById("temp-quiz-container");
