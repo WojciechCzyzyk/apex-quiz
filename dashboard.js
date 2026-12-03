@@ -30,7 +30,11 @@ const quizzesGrid = document.getElementById("quizzes-grid");
 const emptyState = document.getElementById("empty-state");
 const quizzesCountEl = document.getElementById("quizzes-count");
 
+const FREE_DELETE_LIMIT = 10; // Łatwa zmiana limitu kasowania dla planu Start (docelowo np. 1 lub 2)
+
 let currentUser = null;
+let currentUserPlan = "free";
+let freeDeletesUsed = 0;
 let userQuizzes = [];
 let activeQuiz = null;
 let currentQIndex = 0;
