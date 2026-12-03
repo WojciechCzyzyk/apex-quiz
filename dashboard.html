@@ -216,6 +216,15 @@
 
   </main>
 
+    <!-- WSPÓLNA STOPKA AKADEMII -->
+  <div id="shared-footer-container"></div>
+  <script>
+    fetch("stopka.html")
+      .then(r => r.ok ? r.text() : "")
+      .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
+  </script>
+
+
   <script type="module" src="dashboard.js"></script>
 </body>
 </html>
