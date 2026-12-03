@@ -142,10 +142,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 3. Tymczasowy odtwarzacz quizu + baner zapisu na koncie przed opuszczeniem strony
-
-
-
   
   // 3. Tymczasowy odtwarzacz quizu + baner zapisu na koncie przed opuszczeniem strony
   function renderTempQuizBox(quiz) {
