@@ -124,10 +124,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
         sessionStorage.setItem("apex_temp_quiz", JSON.stringify(quizPayload));
         statusBox.style.color = "#56D364";
-        statusBox.innerHTML = isProInvite
+        
+        
+      statusBox.innerHTML = isProInvite
           ? `👑 <strong>Tryb PRO aktywowany dla ${imie}!</strong> Zaloguj się poniżej, aby zapisać konto No-Limit na stałe.`
           : `✅ <strong>Pakiet dla ${imie} wygenerowany!</strong> Rozwiąż go poniżej lub zapisz na swoim koncie.`;
         renderTempQuizBox(quizPayload);
+      } else {
+        throw new Error("Błąd odpowiedzi serwera");
+      }
+    } catch (error) {
+      statusBox.style.color = "#f87171";
+      statusBox.textContent = "❌ Ups! Wystąpił chwilowy problem z połączeniem. Spróbuj ponownie za chwilę.";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+
+  // 3. Tymczasowy odtwarzacz quizu + baner zapisu na koncie przed opuszczeniem strony
+
 
 
   
