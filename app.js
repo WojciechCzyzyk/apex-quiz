@@ -106,10 +106,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let quizPayload = null;
 
-    try {
-      const formData = new FormData(form);
-      formData.set("przedmiot", przedmiot);
-      const response = await fetch(form.action, { method: "POST", body: formData });
+        try {
+      const tryb = inputTryb.value;
+      const payload = {
+        projekt: "APEX_Quiz_Kreator",
+        tryb_wejscia: tryb,
+        imie_dziecka: imie,
+        klasa: klasa,
+        przedmiot: przedmiot,
+        liczba_pytan: document.getElementById("liczba-pytan").value,
+        pakiet: document.getElementById("pakiet").value,
+        email: document.getElementById("email").value.trim()
+      };
+
+      if (tryb.startsWith("Ze zdjęć")) {
+        submitBtn.textContent = "📸 Kompresuję zdjęcia stron...";
+        const guestFilesInput = document.getElementById("guest-zdjecia-input");
+        const { images, totalMB } = await compressImagesBatch(guestFilesInput.files, isProInvite);
+        const uwagi = document.getElementById("uwagi-zdjecia").value.trim();
+
+        payload.zakres_tematu = uwagi || `Materiał ze zdjęć podręcznika (${images.length} str.)`;
+        payload.liczba_zdjec = images.length;
+        payload.waga_paczki_mb = totalMB;
+        payload.zdjecia_base64 = images;
+      } else {
+        payload.zakres_tematu = zakres;
+      }
+
+      submitBtn.textContent = "⏳ Generowanie pakietu nauki...";
+
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
       if (response.ok) {
         const rawText = await response.text();
@@ -121,14 +151,12 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (_) {}
 
         if (!quizPayload) {
-          quizPayload = buildInstantPreviewQuiz(imie, klasa, przedmiot, zakres);
+          quizPayload = buildInstantPreviewQuiz(imie, klasa, przedmiot, payload.zakres_tematu);
         }
 
         sessionStorage.setItem("apex_temp_quiz", JSON.stringify(quizPayload));
         statusBox.style.color = "#56D364";
-        
-        
-      statusBox.innerHTML = isProInvite
+        statusBox.innerHTML = isProInvite
           ? `👑 <strong>Tryb PRO aktywowany dla ${imie}!</strong> Zaloguj się poniżej, aby zapisać konto No-Limit na stałe.`
           : `✅ <strong>Pakiet dla ${imie} wygenerowany!</strong> Rozwiąż go poniżej lub zapisz na swoim koncie.`;
         renderTempQuizBox(quizPayload);
@@ -137,11 +165,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (error) {
       statusBox.style.color = "#f87171";
-      statusBox.textContent = "❌ Ups! Wystąpił chwilowy problem z połączeniem. Spróbuj ponownie za chwilę.";
+      statusBox.textContent = "❌ " + error.message;
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
     }
+   
   });
 
   
