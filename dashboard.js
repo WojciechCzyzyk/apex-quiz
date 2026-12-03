@@ -394,4 +394,92 @@ async function claimPendingTempQuiz(uid) {
   }
 }
 
+// 7. GENERATOR NOWEGO QUIZU WEWNĄTRZ PULPITU (Z KONTROLĄ LIMITU PLANU)
+const dashCreatorBox = document.getElementById("dash-creator-box");
+const dashForm = document.getElementById("dash-quiz-form");
+const dashStatus = document.getElementById("dash-creator-status");
+
+document.getElementById("btn-toggle-dash-creator").addEventListener("click", () => {
+  dashCreatorBox.classList.toggle("hidden");
+  const imieInput = document.getElementById("dash-imie");
+  if (!imieInput.value && currentUser?.displayName) {
+    imieInput.value = currentUser.displayName.split(" ")[0];
+  }
+});
+
+document.getElementById("btn-close-dash-creator").addEventListener("click", () => {
+  dashCreatorBox.classList.add("hidden");
+});
+
+dashForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+
+  const btn = document.getElementById("btn-dash-generate");
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ AI generuje pytania i ściągawkę...";
+  dashStatus.textContent = "";
+
+  try {
+    // 1. Sprawdzenie planu użytkownika i limitu dla planu free
+    const userSnap = await getDoc(doc(db, "users", currentUser.uid));
+    const userPlan = userSnap.exists() ? (userSnap.data().plan || "free") : "free";
+
+    if (userPlan === "free" && userQuizzes.length >= 1) {
+      dashStatus.style.color = "#fbbf24";
+      dashStatus.innerHTML = `🔒 <strong>Limit planu Start (1 darmowy quiz) został wykorzystany.</strong> Aktywuj pakiet bez limitu lub użyj kodu VIP.`;
+      return;
+    }
+
+    const imie = document.getElementById("dash-imie").value.trim() || "Ucznia";
+    const klasa = document.getElementById("dash-klasa").value;
+    const przedmiot = document.getElementById("dash-przedmiot").value.trim();
+    const liczba = document.getElementById("dash-liczba").value;
+    const zakres = document.getElementById("dash-zakres").value.trim();
+
+    // 2. Wysłanie zapytania do silnika AI na Make.com
+    const fd = new FormData();
+    fd.append("projekt", "APEX_Quiz_Kreator");
+    fd.append("tryb_wejscia", "Z pulpitu (zalogowany)");
+    fd.append("imie_dziecka", imie);
+    fd.append("klasa", klasa);
+    fd.append("przedmiot", przedmiot);
+    fd.append("liczba_pytan", liczba);
+    fd.append("zakres_tematu", zakres);
+    fd.append("pakiet", userPlan);
+    fd.append("email", currentUser.email);
+
+    const res = await fetch(dashForm.action, { method: "POST", body: fd });
+    if (!res.ok) throw new Error("Błąd połączenia z serwerem AI");
+
+    const rawText = await res.text();
+    const parsed = JSON.parse(rawText);
+    if (!parsed || !Array.isArray(parsed.pytania) || parsed.pytania.length === 0) {
+      throw new Error("Nieprawidłowa odpowiedź z generatora AI");
+    }
+
+    // 3. Bezpośredni zapis nowego quizu w Cloud Firestore
+    await addDoc(collection(db, "quizzes"), {
+      ownerUid: currentUser.uid,
+      tytul: parsed.tytul || `${przedmiot}: ${zakres.slice(0, 50)}`,
+      przedmiot: parsed.przedmiot || przedmiot,
+      klasa: parsed.klasa || klasa,
+      opis: parsed.opis || "",
+      createdAtMs: Date.now(),
+      pytania: parsed.pytania,
+      sciagawka_html: parsed.sciagawka_html || ""
+    });
+
+    dashForm.reset();
+    dashCreatorBox.classList.add("hidden");
+    await loadUserQuizzes(currentUser.uid);
+  } catch (err) {
+    dashStatus.style.color = "#f87171";
+    dashStatus.textContent = "❌ Ups! Nie udało się wygenerować quizu: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+});
 
