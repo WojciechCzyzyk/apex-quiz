@@ -120,14 +120,19 @@
 
         <!-- PANEL ŚCIEŻKI B -->
         <div id="panel-zdjecia" class="mode-panel" style="display: none;">
-          <div class="info-banner">
-            📸 <strong>Tryb Zdjęć Podręcznika (do 10 stron):</strong> Po wysłaniu zgłoszenia otrzymasz na e-mail bezpośredni link do szybkiego wrzucenia zdjęć stron z telefonu. Nasz audytor AI sprawdzi ich ostrość i zaproponuje podział na moduły!
+          <div class="form-group">
+            <label for="guest-zdjecia-input">📸 Wybierz zdjęcia stron z podręcznika (maks. 2 str. w wersji próbnej) *</label>
+            <input type="file" id="guest-zdjecia-input" accept="image/*" multiple style="padding: 10px; background: #0d1117; border: 1px dashed #56d364; border-radius: 8px; width: 100%; color: #e6edf3;">
+            <p class="muted-text" style="margin-top: 6px; font-size: 0.85rem;">
+              Zdjęcia zostaną automatycznie skompresowane w przeglądarce przed wysyłką do AI.
+            </p>
           </div>
           <div class="form-group">
             <label for="uwagi-zdjecia">Dodatkowa wskazówka do zdjęć (opcjonalnie)</label>
             <input type="text" id="uwagi-zdjecia" name="uwagi_zdjecia" placeholder="np. Skupić się na datach i pojęciach zaznaczonych na żółto">
           </div>
         </div>
+
 
         <div class="form-grid" style="margin-top: 14px;">
           <div class="form-group">
@@ -229,7 +234,6 @@
       .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
   </script>
 
-
-  <script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
