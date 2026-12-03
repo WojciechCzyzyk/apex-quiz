@@ -3,86 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>APEX Quiz — Inteligentny Kreator Quizów i Ściągawek PDF dla Uczniów</title>
-  <link rel="icon" type="image/png" href="favicon_apex_quiz.jpg">
-
-  <meta name="description" content="Stwórz ze zdjęć podręcznika lub krótkiego opisu interaktywny quiz online i kartę powtórzeniową PDF dla swojego dziecka (klasy 1–8). Pierwszy quiz za 0 zł!">
+  <title>APEX Quiz — Stwórz darmowy quiz i ściągawkę PDF w 60 sekund</title>
+ <link rel="icon" type="image/png" href="favicon_apex_quiz.jpg">
+  <meta name="description" content="Wpisz temat lub wrzuć zdjęcie z podręcznika — wygeneruj interaktywny quiz i ściągawkę PDF w 60 sekund. Pierwszy quiz za 0 zł!">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!------------------------- HEADER ---------------------------------->
 
-<!------------------------- HEADER ---------------------------------->
-  <header class="hero">
+  <!-- GÓRNY PASEK + PROSTE WEJŚCIE -->
+  <header class="hero" style="padding-bottom: 28px;">
     <div class="container">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-      <div class="badge">Dla uczniów, studentów, dorosłych i rodziców • Z dowolnego tematu lub zdjęcia • Zero reklam</div>
-
-        <a href="dashboard.html" class="btn btn-secondary" style="border-color: #56d364; color: #56d364; padding: 8px 16px;">👤 Mój Pulpit / Zaloguj</a>
+        <div class="badge">Dla uczniów, studentów, dorosłych i rodziców • Zero reklam</div>
+        <a href="dashboard.html" class="btn btn-secondary" style="border-color: #56d364; color: #56d364; padding: 8px 16px;">👤 Zaloguj / Mój Pulpit</a>
       </div>
-      <h1>Sprawdzian jutro? Stwórz quiz dla dziecka w <span class="accent">60 sekund</span></h1>
+
+      <h1>Sprawdzian lub egzamin? Stwórz quiz i ściągawkę w <span class="accent">60 sekund</span></h1>
       <p class="subtitle">
-        Wrzuć zdjęcia stron z podręcznika (do 10 stron) albo wpisz temat lekcji. Nasz inteligentny asystent dopyta o szczegóły i przygotuje <strong>Pakiet 2 w 1</strong>: interaktywny quiz na telefon oraz jednostronicową ściągawkę PDF do druku.
+        Wpisz temat albo zrób zdjęcie stron z podręcznika. Sztuczna inteligencja przygotuje od razu <strong>interaktywny test online</strong> oraz <strong>gotową ściągawkę PDF do druku</strong>.
       </p>
+
       <div class="hero-actions">
-        <a href="#kreator" class="btn btn-primary">✨ Stwórz pierwszy quiz za 0 zł →</a>
-        <a href="dashboard.html" class="btn btn-secondary" style="border-color: #56d364; color: #56d364;">👤 Mój Pulpit</a>
-        <a href="https://bartekczyzyk.github.io/quizy/index.html" target="_blank" rel="noopener" class="btn btn-secondary" style="border-color: #38bdf8; color: #38bdf8;">👀 Zobacz Przykładowy Quiz (Demo)</a>
-        <a href="#jak-to-dziala" class="btn btn-secondary">Jak to działa?</a>
+        <a href="#kreator" class="btn btn-primary" style="font-size: 1.05rem; padding: 14px 24px;">✨ Przejdź do stworzenia darmowego quizu ↓</a>
+        <a href="https://bartekczyzyk.github.io/quizy/index.html" target="_blank" rel="noopener" class="btn btn-secondary" style="border-color: #38bdf8; color: #38bdf8;">👀 Zobacz gotowy przykład (Demo)</a>
       </div>
     </div>
   </header>
 
-
-  
-<!------------------------- HEADER ---------------------------------->
   <main class="container">
 
-    <!-- DLACZEGO MY / 3 PRZEWAGI -->
-    <section id="jak-to-dziala" class="section">
-      <h2>🎯 Dlaczego rodzice wybierają APEX Quiz?</h2>
-      <div class="grid-3">
-        <div class="card">
-          <div class="icon">🧠</div>
-          <h3>Inteligentny Wywiad AI</h3>
-          <p>System nie zgaduje w ciemno. Sprawdza czytelność zdjęć i zadaje 2–3 szybkie pytania (np. o zakres materiału), aby idealnie trafić w wymagania nauczyciela.</p>
-        </div>
-        <div class="card">
-          <div class="icon">📦</div>
-          <h3>Pakiet 2 w 1 (Quiz + PDF)</h3>
-          <p>Dziecko dostaje wygodny quiz z wyjaśnieniem po każdym błędzie oraz jednostronicową ściągawkę PDF A4 z zasadami i typowymi „pułapkami”.</p>
-        </div>
-        <div class="card">
-          <div class="icon">🏆</div>
-          <h3>Personalizacja i Rangi</h3>
-          <p>Quiz zwraca się do dziecka po imieniu, dzieli materiał na krótkie etapy po 8–10 pytań i nagradza postępy odznakami motywacyjnymi.</p>
-        </div>
-      </div>
-    </section>
+    <!-- KROK 1: OD RAZU PROSTY KREATOR ("JAK PACZKOMAT") -->
+    <section id="kreator" class="section kreator-box" style="margin-top: 12px;">
+      <h2>🛠️ Stwórz darmowy quiz w 3 prostych krokach</h2>
+      <p class="section-desc">Wybierz, czy chcesz wpisać temat ręcznie, czy wgrać zdjęcie podręcznika/notatek.</p>
 
-    <!-- INTERAKTYWNY KREATOR MVP -->
-    <section id="kreator" class="section kreator-box">
-      <h2>🛠️ Konfigurator Quizu (Wersja Pilotażowa)</h2>
-      <p class="section-desc">Wypełnij poniższe pola w 30 sekund — wygenerujemy spersonalizowany zestaw treningowy dla Twojego dziecka.</p>
-
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-mode="opis">✍️ Ścieżka A: Z opisu tematu</button>
-        <button type="button" class="tab-btn" data-mode="zdjecia">📸 Ścieżka B: Ze zdjęć podręcznika (do 10 str.)</button>
+      <!-- 2 WYRAŹNE PRZYCISKI WYBORU -->
+      <div class="tabs" style="margin-bottom: 18px;">
+        <button type="button" class="tab-btn active" data-mode="opis">✍️ Krok 1: Wpisz temat</button>
+        <button type="button" class="tab-btn" data-mode="zdjecia">📸 Krok 1: Wrzuć zdjęcie strony</button>
       </div>
 
-
-      
-      <form id="quiz-form" action="https://hook.eu1.make.com/7sccf3tfs4jdxqiotwcmr4xhpe97g5no" method="POST">
+      <form id="quiz-form" action="https://make.com" method="POST">
         <input type="hidden" name="projekt" value="APEX_Quiz_Kreator">
         <input type="hidden" id="tryb-wejscia" name="tryb_wejscia" value="Z opisu tematu">
+        <input type="hidden" id="liczba-pytan" name="liczba_pytan" value="Auto (AI dobierze pod materiał)">
+        <input type="hidden" id="pakiet" name="pakiet" value="Darmowy Start (1. quiz + PDF za 0 zł)">
 
+        <!-- KROK 2: TYLKO 3 PODSTAWOWE POLA -->
         <div class="form-grid">
           <div class="form-group">
-            <label for="imie-dziecka">imię ucznia / kursanta (do personalizacji quizu)</label>
-            <input type="text" id="imie-dziecka" name="imie_dziecka" placeholder="np. Bartek, Zuzia, Krzyś" required>
+            <label for="imie-dziecka">Dla kogo (imię ucznia / kursanta) *</label>
+            <input type="text" id="imie-dziecka" name="imie_dziecka" placeholder="np. Bartek, Zuzia, Tomek" required>
           </div>
 
-        <div class="form-group">
+          <div class="form-group">
             <label for="klasa">Poziom nauki / kursu *</label>
             <select id="klasa" name="klasa" required>
               <option value="Szkoła podstawowa (klasy 1–3)">Szkoła podstawowa (klasy 1–3)</option>
@@ -93,68 +67,68 @@
             </select>
           </div>
 
-
           <div class="form-group">
-            <label for="przedmiot">Przedmiot *</label>
-            <input type="text" id="przedmiot" name="przedmiot" placeholder="np. Matematyka, Przyroda, Historia, Angielski" required>
+            <label for="przedmiot">Przedmiot lub dziedzina *</label>
+            <input type="text" id="przedmiot" name="przedmiot" placeholder="np. Biologia, Matematyka, Historia, Angielski" required>
           </div>
 
           <div class="form-group">
-            <label for="liczba-pytan">Proponowana liczba pytań</label>
-            <select id="liczba-pytan" name="liczba_pytan">
-              <option value="Auto (AI dobierze pod materiał)">Auto (system sam dobierze optymalną liczbę)</option>
-              <option value="10 pytań (szybka powtórka)">10 pytań (szybka powtórka)</option>
-              <option value="20 pytań (2 moduły po 10)">20 pytań (2 moduły po 10)</option>
-              <option value="32 pytania (4 moduły po 8 - Wielki Test)">32 pytania (4 moduły po 8 — Wielki Test)</option>
-            </select>
+            <label for="email">Twój e-mail (wyślemy też kopię na pocztę) *</label>
+            <input type="email" id="email" name="email" placeholder="twoj.email@gmail.com" required>
           </div>
         </div>
 
-        <!-- PANEL ŚCIEŻKI A -->
-        <div id="panel-opis" class="mode-panel">
+        <!-- PANEL ŚCIEŻKI A: OPIS TEMATU -->
+        <div id="panel-opis" class="mode-panel" style="margin-top: 12px;">
           <div class="form-group">
-            <label for="zakres-tematu">Temat sprawdzianu i ważne szczegóły *</label>
-            <textarea id="zakres-tematu" name="zakres_tematu" rows="3" placeholder="np. Dodawanie i odejmowanie ułamków zwykłych o różnych mianownikach, wyłączanie całości, zadania tekstowe (bez mnożenia)."></textarea>
+            <label for="zakres-tematu">Co dokładnie ma być w quizie? (wpisz temat lub zagadnienia) *</label>
+            <textarea id="zakres-tematu" name="zakres_tematu" rows="3" placeholder="np. Budowa komórki roślinnej i zwierzęcej, funkcje organelli — przygotuj 6 konkretnych pytań przed sprawdzianem."></textarea>
           </div>
         </div>
 
-        <!-- PANEL ŚCIEŻKI B -->
-        <div id="panel-zdjecia" class="mode-panel" style="display: none;">
+        <!-- PANEL ŚCIEŻKI B: ZDJĘCIA PODRĘCZNIKA -->
+        <div id="panel-zdjecia" class="mode-panel" style="display: none; margin-top: 12px;">
           <div class="form-group">
-            <label for="guest-zdjecia-input">📸 Wybierz zdjęcia stron z podręcznika (maks. 2 str. w wersji próbnej) *</label>
-            <input type="file" id="guest-zdjecia-input" accept="image/*" multiple style="padding: 10px; background: #0d1117; border: 1px dashed #56d364; border-radius: 8px; width: 100%; color: #e6edf3;">
+            <label for="guest-zdjecia-input">📸 Wybierz zdjęcia stron z podręcznika lub zeszytu (maks. 2 str. na próbę) *</label>
+            <input type="file" id="guest-zdjecia-input" accept="image/*" multiple style="padding: 12px; background: #0d1117; border: 2px dashed #56d364; border-radius: 10px; width: 100%; color: #e6edf3; cursor: pointer;">
             <p class="muted-text" style="margin-top: 6px; font-size: 0.85rem;">
-              Zdjęcia zostaną automatycznie skompresowane w przeglądarce przed wysyłką do AI.
+              Zdjęcia zostaną automatycznie zmniejszone w telefonie/komputerze przed wysyłką do AI.
             </p>
           </div>
           <div class="form-group">
-            <label for="uwagi-zdjecia">Dodatkowa wskazówka do zdjęć (opcjonalnie)</label>
-            <input type="text" id="uwagi-zdjecia" name="uwagi_zdjecia" placeholder="np. Skupić się na datach i pojęciach zaznaczonych na żółto">
+            <label for="uwagi-zdjecia">Dodatkowa wskazówka (opcjonalnie)</label>
+            <input type="text" id="uwagi-zdjecia" name="uwagi_zdjecia" placeholder="np. Skupić się tylko na temacie o układzie pokarmowym">
           </div>
         </div>
 
-
-        <div class="form-grid" style="margin-top: 14px;">
-          <div class="form-group">
-            <label for="pakiet">Wybierz wariant *</label>
-            <select id="pakiet" name="pakiet" required>
-              <option value="Darmowy Start (1. quiz + PDF za 0 zł)">🎁 Darmowy Start (1. pełny quiz + PDF za 0 zł)</option>
-              <option value="Abonament Miesięczny (9,90 zł / mies.)">📅 Abonament Miesięczny (9,90 zł / mies. — bez limitu)</option>
-              <option value="Karnet Rok Szkolny (49,90 zł / rok)">🎓 Karnet Rok Szkolny (49,90 zł / rok — bez limitu)</option>
-              <option value="Konto PRO No-Limit na zawsze (199zł)">👑 Konto PRO No-Limit (199 zł — jednorazowo, bez limitu)</option>
-              <option value="Quiz VIP / Konkursowy na zamówienie (49 zł)">👑 Quiz VIP / Konkursowy na zamówienie (49 zł)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="email">Twój e-mail (wyślemy link do quizu i PDF) *</label>
-            <input type="email" id="email" name="email" placeholder="rodzic@przyklad.pl" required>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-full">🚀 Generuj Pakiet Nauki (Quiz + PDF) →</button>
+        <!-- WIELKI PRZYCISK STARTU -->
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 16px; font-size: 1.08rem; padding: 15px;">
+          🚀 Generuj darmowy quiz i ściągawkę teraz (0 zł) →
+        </button>
         <div id="form-status" class="form-status"></div>
       </form>
+    </section>
+
+    <!-- JAK TO DZIAŁA (3 PROSTE KROKI POD FORMULARZEM) -->
+    <section id="jak-to-dziala" class="section">
+      <h2>🎯 Jak działa APEX Quiz?</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon">1️⃣</div>
+          <h3>Podajesz temat lub zdjęcie</h3>
+          <p>Wpisujesz kilka słów o sprawdzianie albo robisz zdjęcie dwóch stron podręcznika telefonem.</p>
+        </div>
+        <div class="card">
+          <div class="icon">2️⃣</div>
+          <h3>AI układa quiz i ściągawkę</h3>
+          <p>W kilkanaście sekund dostajesz gotowy test z wyjaśnieniem każdej odpowiedzi oraz jednostronicową ściągawkę A4.</p>
+        </div>
+        <div class="card">
+          <div class="icon">3️⃣</div>
+          <h3>Zapisujesz na swoim koncie</h3>
+          <p>Logujesz się jednym kliknięciem przez Google, aby zapisać quizy i drukować ściągawki przed sprawdzianem.</p>
+        </div>
+      </div>
     </section>
 
     <!-- CENNIK -->
@@ -168,7 +142,7 @@
           <ul>
             <li>✅ 1 pełny quiz online</li>
             <li>✅ 1 karta powtórzeniowa PDF</li>
-            <li>✅ Personalizacja imieniem</li>
+            <li>✅ Z opisu lub 2 zdjęć</li>
           </ul>
           <a href="#kreator" class="btn btn-secondary btn-small">Wypróbuj za 0 zł</a>
         </div>
@@ -179,10 +153,10 @@
           <div class="price">9,90 zł <span>/ mies.</span></div>
           <ul>
             <li>✅ Nielimitowane quizy i PDF</li>
-            <li>✅ Zdjęcia do 10 stron</li>
-            <li>✅ Wszystkie przedmioty 1–8</li>
+            <li>✅ Zdjęcia do 10 stron naraz</li>
+            <li>✅ Wszystkie poziomy nauki</li>
           </ul>
-          <a href="#kreator" class="btn btn-secondary btn-small">Wybierz plan</a>
+          <a href="dashboard.html" class="btn btn-secondary btn-small">Zaloguj i wybierz</a>
         </div>
 
         <div class="price-card featured">
@@ -190,43 +164,30 @@
           <h3>Rok Szkolny</h3>
           <div class="price">49,90 zł <span>/ rok</span></div>
           <ul>
-            <li>✅ Pełny dostęp przez cały rok</li>
+            <li>✅ Pełny dostęp przez 12 miesięcy</li>
             <li>✅ Oszczędzasz ponad 50%</li>
             <li>✅ Zero reklam i rozpraszaczy</li>
           </ul>
-          <a href="#kreator" class="btn btn-primary btn-small">Wybierz Rok Szkolny</a>
+          <a href="dashboard.html" class="btn btn-primary btn-small">Wybierz Rok Szkolny</a>
         </div>
 
-         <div class="price-card">
+        <div class="price-card">
           <span class="price-tag">VIP • Na zawsze</span>
           <h3>Konto PRO No-Limit</h3>
           <div class="price">199 zł <span>/ jednorazowo</span></div>
           <ul>
-            <li>✅ Nielimitowane quizy i PDF na zawsze</li>
-            <li>✅ Dla całej rodziny (wszystkie dzieci)</li>
-            <li>✅ Priorytetowe funkcje AI i nowe tryby</li>
+            <li>✅ Nielimitowane quizy na zawsze</li>
+            <li>✅ Dla całej rodziny</li>
+            <li>✅ Priorytetowe funkcje AI</li>
           </ul>
-          <a href="#kreator" class="btn btn-secondary btn-small">Wybierz Konto PRO</a>
-        </div>
-
-
-        <div class="price-card">
-          <span class="price-tag">Indywidualnie</span>
-          <h3>Quiz VIP / Konkurs</h3>
-          <div class="price">49,00 zł <span>/ jednorazowo</span></div>
-          <ul>
-            <li>✅ Pod konkurs / olimpiadę</li>
-            <li>✅ Dedykowane ilustracje</li>
-            <li>✅ Ręczna kontrola jakości</li>
-          </ul>
-          <a href="#kreator" class="btn btn-secondary btn-small">Zamów VIP</a>
+          <a href="dashboard.html" class="btn btn-secondary btn-small">Wybierz Konto PRO</a>
         </div>
       </div>
     </section>
 
   </main>
 
-    <!-- WSPÓLNA STOPKA AKADEMII -->
+  <!-- WSPÓLNA STOPKA AKADEMII -->
   <div id="shared-footer-container"></div>
   <script>
     fetch("stopka.html")
@@ -234,6 +195,7 @@
       .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
   </script>
 
-<script type="module" src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
+
