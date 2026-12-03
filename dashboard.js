@@ -138,7 +138,7 @@ async function ensureUserProfile(user) {
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
     planBadge.textContent = labels[startPlan];
     if (startPlan === "pro") planBadge.classList.add("plan-pro");
-
+    currentUserPlan = startPlan;
   } else {
     const data = snap.data();
     let currentPlan = data.plan || "free";
@@ -150,6 +150,7 @@ async function ensureUserProfile(user) {
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
     planBadge.textContent = labels[currentPlan] || labels.free;
     if (startPlan === "pro") planBadge.classList.add("plan-pro");
+    currentUserPlan = startPlan;
   }
 }
 
