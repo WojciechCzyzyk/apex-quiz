@@ -128,31 +128,36 @@ async function ensureUserProfile(user) {
 
   if (!snap.exists()) {
     const startPlan = hasProInvite ? "pro" : "free";
+    currentUserPlan = startPlan;
+    freeDeletesUsed = 0;
+
     await setDoc(userRef, {
       email: user.email,
       imie_ucznia: user.displayName || "",
       plan: startPlan,
       darmowy_quiz_uzyty: false,
+      usuniete_quizy_count: 0,
       utworzono: serverTimestamp()
     });
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
     planBadge.textContent = labels[startPlan];
     if (startPlan === "pro") planBadge.classList.add("plan-pro");
-    currentUserPlan = startPlan;
   } else {
     const data = snap.data();
     let currentPlan = data.plan || "free";
+    freeDeletesUsed = Number(data.usuniete_quizy_count || 0);
 
     if (hasProInvite && currentPlan !== "pro") {
       currentPlan = "pro";
       await setDoc(userRef, { plan: "pro" }, { merge: true });
     }
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
+    currentUserPlan = currentPlan;
     planBadge.textContent = labels[currentPlan] || labels.free;
-    if (startPlan === "pro") planBadge.classList.add("plan-pro");
-    currentUserPlan = startPlan;
+    if (currentPlan === "pro") planBadge.classList.add("plan-pro");
   }
 }
+
 
 
 async function loadUserQuizzes(uid) {
