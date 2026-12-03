@@ -499,9 +499,30 @@ dashForm.addEventListener("submit", async (e) => {
   btn.disabled = true;
   dashStatus.textContent = "";
 
-    try {
-    const userSnap = await getDoc(doc(db, "users", currentUser.uid));
-    const userPlan = userSnap.exists() ? (userSnap.data().plan || "free") : "free";
+      try {
+    const rawImie = document.getElementById("dash-imie").value.trim() || "Ucznia";
+    const rawPrzedmiot = document.getElementById("dash-przedmiot").value.trim();
+    const proRegex = /^pro(?:\s*:|\s+)/i;
+    const hasProCode = proRegex.test(rawPrzedmiot) || proRegex.test(rawImie);
+
+    const imie = rawImie.replace(proRegex, "").trim() || "Ucznia";
+    const przedmiot = rawPrzedmiot.replace(proRegex, "").trim() || "Przedmiot";
+
+    const userRef = doc(db, "users", currentUser.uid);
+    const userSnap = await getDoc(userRef);
+    let userPlan = userSnap.exists() ? (userSnap.data().plan || "free") : "free";
+
+    if (hasProCode && userPlan !== "pro") {
+      userPlan = "pro";
+      currentUserPlan = "pro";
+      await setDoc(userRef, { plan: "pro" }, { merge: true });
+      const planBadge = document.getElementById("user-plan-badge");
+      if (planBadge) {
+        planBadge.textContent = "👑 Konto PRO (Bez limitu)";
+        planBadge.classList.add("plan-pro");
+      }
+    }
+
     const isPro = userPlan !== "free";
 
     if (!isPro && userQuizzes.length >= APEX_CONFIG.FREE_MAX_QUIZZES) {
@@ -510,9 +531,7 @@ dashForm.addEventListener("submit", async (e) => {
       return;
     }
 
-    const imie = document.getElementById("dash-imie").value.trim() || "Ucznia";
     const klasa = document.getElementById("dash-klasa").value;
-    const przedmiot = document.getElementById("dash-przedmiot").value.trim();
     const liczba = document.getElementById("dash-liczba").value;
     const tryb = dashTrybInput.value;
 
