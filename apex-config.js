@@ -1,0 +1,106 @@
+// apex-config.js — Centralna konfiguracja SaaS i silnik kompresji zdjęć (Single Source of Truth)
+
+export const APEX_CONFIG = {
+  // 1. Limity darmowego planu Start
+  FREE_MAX_QUIZZES: 1,         // Ile quizów może zapisać konto darmowe (0 zł)
+  FREE_DELETE_LIMIT: 10,       // Ile razy konto darmowe może usunąć quiz (docelowo np. 1 lub 2)
+
+  // 2. Limity skanowania zdjęć podręcznika (Ścieżka B)
+  FREE_MAX_PHOTOS: 2,          // Maks. liczba zdjęć w wersji darmowej i dla gościa
+  PRO_MAX_PHOTOS: 10,          // Maks. liczba zdjęć w planach płatnych / PRO
+  MAX_SINGLE_FILE_KB: 400,     // Maks. waga pojedynczego zdjęcia po kompresji (KB)
+  MAX_TOTAL_BATCH_MB: 2,       // Maks. łączna waga całej paczki zdjęć (MB)
+  TARGET_WIDTH_PX: 1024,       // Szerokość skalowania w przeglądarce (czytelny druk)
+  JPEG_QUALITY: 0.78,          // Jakość kompresji JPEG (0.1 - 1.0)
+
+  // 3. Cennik (gotowy do podpięcia pod dynamiczne etykiety w przyszłości)
+  PRICING: {
+    FREE: 0,
+    MONTHLY: 9.90,
+    YEARLY: 49.90,
+    PRO_LIFETIME: 199.00,
+    VIP_SINGLE: 49.00
+  }
+};
+
+// Pomocnicza funkcja kompresji listy plików <input type="file"> do lekkich JPEG Base64
+export async function compressImagesBatch(fileList, isPro = false) {
+  const maxPhotos = isPro ? APEX_CONFIG.PRO_MAX_PHOTOS : APEX_CONFIG.FREE_MAX_PHOTOS;
+  const files = Array.from(fileList || []);
+
+  if (files.length === 0) {
+    throw new Error("Wybierz przynajmniej jedno zdjęcie strony z podręcznika.");
+  }
+  if (files.length > maxPhotos) {
+    throw new Error(
+      isPro
+        ? `Możesz wgrać maksymalnie ${maxPhotos} stron naraz.`
+        : `W darmowym pakiecie możesz wgrać maksymalnie ${maxPhotos} zdjęcia naraz (w koncie PRO do ${APEX_CONFIG.PRO_MAX_PHOTOS}).`
+    );
+  }
+
+  const results = [];
+  let totalBytes = 0;
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (!file.type.startsWith("image/")) {
+      throw new Error(`Plik „${file.name}” nie jest zdjęciem.`);
+    }
+
+    const compressed = await resizeSingleImage(file);
+    const sizeKB = Math.round(compressed.bytes / 1024);
+
+    if (sizeKB > APEX_CONFIG.MAX_SINGLE_FILE_KB) {
+      throw new Error(
+        `Zdjęcie „${file.name}” po kompresji waży ${sizeKB} KB (limit: ${APEX_CONFIG.MAX_SINGLE_FILE_KB} KB). Zrób zdjęcie w nieco mniejszej rozdzielczości.`
+      );
+    }
+
+    totalBytes += compressed.bytes;
+    results.push({
+      nazwa: `strona_${i + 1}.jpg`,
+      mime: "image/jpeg",
+      sizeKB,
+      data: compressed.base64
+    });
+  }
+
+  const totalMB = +(totalBytes / (1024 * 1024)).toFixed(2);
+  if (totalMB > APEX_CONFIG.MAX_TOTAL_BATCH_MB) {
+    throw new Error(
+      `Łączna waga paczki wynosi ${totalMB} MB (maksymalny limit to ${APEX_CONFIG.MAX_TOTAL_BATCH_MB} MB). Zmniejsz liczbę zdjęć.`
+    );
+  }
+
+  return { images: results, totalMB };
+}
+
+function resizeSingleImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Nie udało się odczytać pliku zdjęcia."));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Uszkodzony plik obrazu."));
+      img.onload = () => {
+        const scale = Math.min(1, APEX_CONFIG.TARGET_WIDTH_PX / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", APEX_CONFIG.JPEG_QUALITY);
+        const base64 = dataUrl.split(",")[1];
+        const bytes = Math.round((base64.length * 3) / 4);
+        resolve({ base64, bytes });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
