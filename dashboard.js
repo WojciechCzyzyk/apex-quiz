@@ -549,11 +549,19 @@ dashForm.addEventListener("submit", async (e) => {
     });
     if (!res.ok) throw new Error("Błąd połączenia z serwerem AI");
 
-    const rawText = await res.text();
-    const parsed = JSON.parse(rawText);
+        const rawText = await res.text();
+    if (rawText.trim() === "Accepted") {
+      throw new Error("Make.com zwrócił Accepted zamiast JSON — sprawdź Webhook Response.");
+    }
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error("Brak obiektu JSON w odpowiedzi AI.");
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
     if (!parsed || !Array.isArray(parsed.pytania) || parsed.pytania.length === 0) {
       throw new Error("Nieprawidłowa odpowiedź z generatora AI");
     }
+
 
     await addDoc(collection(db, "quizzes"), {
       ownerUid: currentUser.uid,
