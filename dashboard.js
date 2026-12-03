@@ -443,10 +443,40 @@ async function claimPendingTempQuiz(uid) {
   }
 }
 
-// 7. GENERATOR NOWEGO QUIZU WEWNĄTRZ PULPITU (Z KONTROLĄ LIMITU PLANU)
+// 7. GENERATOR NOWEGO QUIZU WEWNĄTRZ PULPITU (OPIS LUB ZDJĘCIA PODRĘCZNIKA)
 const dashCreatorBox = document.getElementById("dash-creator-box");
 const dashForm = document.getElementById("dash-quiz-form");
 const dashStatus = document.getElementById("dash-creator-status");
+const dashPanelOpis = document.getElementById("dash-panel-opis");
+const dashPanelZdjecia = document.getElementById("dash-panel-zdjecia");
+const dashTrybInput = document.getElementById("dash-tryb");
+const dashZakresInput = document.getElementById("dash-zakres");
+const dashZdjeciaInput = document.getElementById("dash-zdjecia-input");
+const dashZdjeciaLabel = document.getElementById("dash-zdjecia-label");
+
+document.querySelectorAll(".dash-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".dash-tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const mode = btn.getAttribute("data-mode");
+    const isPro = currentUserPlan !== "free";
+    const maxPhotos = isPro ? APEX_CONFIG.PRO_MAX_PHOTOS : APEX_CONFIG.FREE_MAX_PHOTOS;
+
+    if (mode === "zdjecia") {
+      dashPanelOpis.classList.add("hidden");
+      dashPanelZdjecia.classList.remove("hidden");
+      dashTrybInput.value = "Ze zdjęć podręcznika";
+      dashZakresInput.removeAttribute("required");
+      dashZdjeciaLabel.textContent = `Wybierz zdjęcia stron z podręcznika (maks. ${maxPhotos} str., paczka do ${APEX_CONFIG.MAX_TOTAL_BATCH_MB} MB) *`;
+    } else {
+      dashPanelOpis.classList.remove("hidden");
+      dashPanelZdjecia.classList.add("hidden");
+      dashTrybInput.value = "Z opisu tematu";
+      dashZakresInput.setAttribute("required", "required");
+    }
+  });
+});
 
 document.getElementById("btn-toggle-dash-creator").addEventListener("click", () => {
   dashCreatorBox.classList.toggle("hidden");
@@ -467,17 +497,16 @@ dashForm.addEventListener("submit", async (e) => {
   const btn = document.getElementById("btn-dash-generate");
   const origText = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "⏳ AI generuje pytania i ściągawkę...";
   dashStatus.textContent = "";
 
   try {
-    // 1. Sprawdzenie planu użytkownika i limitu dla planu free
     const userSnap = await getDoc(doc(db, "users", currentUser.uid));
     const userPlan = userSnap.exists() ? (userSnap.data().plan || "free") : "free";
+    const isPro = userPlan !== "free";
 
-    if (userPlan === "free" && userQuizzes.length >= 1) {
+    if (!isPro && userQuizzes.length >= APEX_CONFIG.FREE_MAX_QUIZZES) {
       dashStatus.style.color = "#fbbf24";
-      dashStatus.innerHTML = `🔒 <strong>Limit planu Start (1 darmowy quiz) został wykorzystany.</strong> Aktywuj pakiet bez limitu lub użyj kodu VIP.`;
+      dashStatus.innerHTML = `🔒 <strong>Limit planu Start (${APEX_CONFIG.FREE_MAX_QUIZZES} darmowy quiz) został wykorzystany.</strong> Aktywuj pakiet bez limitu lub użyj kodu VIP.`;
       return;
     }
 
@@ -485,21 +514,39 @@ dashForm.addEventListener("submit", async (e) => {
     const klasa = document.getElementById("dash-klasa").value;
     const przedmiot = document.getElementById("dash-przedmiot").value.trim();
     const liczba = document.getElementById("dash-liczba").value;
-    const zakres = document.getElementById("dash-zakres").value.trim();
+    const tryb = dashTrybInput.value;
 
-    // 2. Wysłanie zapytania do silnika AI na Make.com
-    const fd = new FormData();
-    fd.append("projekt", "APEX_Quiz_Kreator");
-    fd.append("tryb_wejscia", "Z pulpitu (zalogowany)");
-    fd.append("imie_dziecka", imie);
-    fd.append("klasa", klasa);
-    fd.append("przedmiot", przedmiot);
-    fd.append("liczba_pytan", liczba);
-    fd.append("zakres_tematu", zakres);
-    fd.append("pakiet", userPlan);
-    fd.append("email", currentUser.email);
+    const payload = {
+      projekt: "APEX_Quiz_Kreator",
+      tryb_wejscia: tryb,
+      imie_dziecka: imie,
+      klasa: klasa,
+      przedmiot: przedmiot,
+      liczba_pytan: liczba,
+      pakiet: userPlan,
+      email: currentUser.email
+    };
 
-    const res = await fetch(dashForm.action, { method: "POST", body: fd });
+    if (tryb === "Ze zdjęć podręcznika") {
+      btn.textContent = "📸 Kompresuję zdjęcia stron...";
+      const { images, totalMB } = await compressImagesBatch(dashZdjeciaInput.files, isPro);
+      const uwagi = document.getElementById("dash-uwagi-zdjecia").value.trim();
+
+      payload.zakres_tematu = uwagi || `Materiał ze zdjęć podręcznika (${images.length} str.)`;
+      payload.liczba_zdjec = images.length;
+      payload.waga_paczki_mb = totalMB;
+      payload.zdjecia_base64 = images;
+    } else {
+      payload.zakres_tematu = dashZakresInput.value.trim();
+    }
+
+    btn.textContent = "⏳ AI analizuje materiał i tworzy quiz...";
+
+    const res = await fetch(dashForm.action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
     if (!res.ok) throw new Error("Błąd połączenia z serwerem AI");
 
     const rawText = await res.text();
@@ -508,10 +555,9 @@ dashForm.addEventListener("submit", async (e) => {
       throw new Error("Nieprawidłowa odpowiedź z generatora AI");
     }
 
-    // 3. Bezpośredni zapis nowego quizu w Cloud Firestore
     await addDoc(collection(db, "quizzes"), {
       ownerUid: currentUser.uid,
-      tytul: parsed.tytul || `${przedmiot}: ${zakres.slice(0, 50)}`,
+      tytul: parsed.tytul || `${przedmiot}: ${payload.zakres_tematu.slice(0, 50)}`,
       przedmiot: parsed.przedmiot || przedmiot,
       klasa: parsed.klasa || klasa,
       opis: parsed.opis || "",
@@ -525,10 +571,11 @@ dashForm.addEventListener("submit", async (e) => {
     await loadUserQuizzes(currentUser.uid);
   } catch (err) {
     dashStatus.style.color = "#f87171";
-    dashStatus.textContent = "❌ Ups! Nie udało się wygenerować quizu: " + err.message;
+    dashStatus.textContent = "❌ " + err.message;
   } finally {
     btn.disabled = false;
     btn.textContent = origText;
   }
 });
+
 
