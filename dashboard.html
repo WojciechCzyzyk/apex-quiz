@@ -74,16 +74,73 @@
         </div>
       </div>
 
-    <!-- Pasek narzędzi i filtrów -->
+         <!-- Pasek narzędzi i filtrów -->
       <div class="toolbar">
         <h3>📚 Twoje Trenerzy Nauki i Ściągawki</h3>
         <div class="toolbar-actions">
           <button id="btn-seed-sample" class="btn-secondary" type="button">
             🎁 Dodaj przykładowy quiz testowy
           </button>
-          <a href="index.html" class="btn-primary">➕ Zamów nowy quiz</a>
+          <button id="btn-toggle-dash-creator" class="btn-primary" type="button">
+            ✨ Stwórz nowy quiz AI
+          </button>
         </div>
       </div>
+
+      <!-- WBUDOWANY GENERATOR QUIZU WEWNĄTRZ PULPITU -->
+      <div id="dash-creator-box" class="dash-creator-card hidden">
+        <div class="dash-creator-header">
+          <h4>🛠️ Generator Nowego Pakietu (Quiz + Ściągawka PDF)</h4>
+          <button id="btn-close-dash-creator" class="btn-ghost" type="button">✖ Zwiń</button>
+        </div>
+
+        <form id="dash-quiz-form" action="https://make.com" method="POST">
+          <div class="dash-form-grid">
+            <div class="form-group">
+              <label for="dash-imie">Imię dziecka *</label>
+              <input type="text" id="dash-imie" placeholder="np. Bartek" required>
+            </div>
+
+            <div class="form-group">
+              <label for="dash-klasa">Klasa *</label>
+              <select id="dash-klasa" required>
+                <option value="Klasa 1-3">Klasa 1–3</option>
+                <option value="Klasa 4">Klasa 4</option>
+                <option value="Klasa 5" selected>Klasa 5</option>
+                <option value="Klasa 6">Klasa 6</option>
+                <option value="Klasa 7">Klasa 7</option>
+                <option value="Klasa 8">Klasa 8</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dash-przedmiot">Przedmiot *</label>
+              <input type="text" id="dash-przedmiot" placeholder="np. Matematyka, Biologia, Historia" required>
+            </div>
+
+            <div class="form-group">
+              <label for="dash-liczba">Liczba pytań</label>
+              <select id="dash-liczba">
+                <option value="Auto (AI dobierze pod materiał)">Auto (dobierze AI)</option>
+                <option value="10 pytań (szybka powtórka)">10 pytań (szybka powtórka)</option>
+                <option value="20 pytań (2 moduły po 10)">20 pytań (2 moduły)</option>
+                <option value="32 pytania (4 moduły po 8 - Wielki Test)">32 pytania (Wielki Test)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dash-zakres">Temat sprawdzianu i szczegóły *</label>
+            <textarea id="dash-zakres" rows="3" placeholder="Opisz dział, np. Budowa komórki roślinnej i zwierzęcej, funkcje organelli." required></textarea>
+          </div>
+
+          <button type="submit" id="btn-dash-generate" class="btn-primary btn-full">
+            🚀 Generuj i zapisz na moim pulpicie →
+          </button>
+          <p id="dash-creator-status" class="form-status"></p>
+        </form>
+      </div>
+
 
 
       <!-- Siatka kafelków z quizami ucznia -->
