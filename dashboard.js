@@ -173,23 +173,9 @@ async function loadUserQuizzes(uid) {
   renderQuizzesGrid();
 }
 
-function renderQuizzesGrid() {
-  quizzesCountEl.textContent = userQuizzes.length;
-  quizzesGrid.innerHTML = "";
+    const remainingDeletes = Math.max(0, FREE_DELETE_LIMIT - freeDeletesUsed);
+    const canDelete = currentUserPlan !== "free" || remainingDeletes > 0;
 
-  if (userQuizzes.length === 0) {
-    emptyState.classList.remove("hidden");
-    return;
-  }
-  emptyState.classList.add("hidden");
-
-  userQuizzes.forEach((quiz) => {
-    const tile = document.createElement("article");
-    tile.className = "quiz-tile";
-    const count = Array.isArray(quiz.pytania) ? quiz.pytania.length : 0;
-
-    const canDelete = currentUserPlan !== "free";
-    
     tile.innerHTML = `
       <div>
         <div class="quiz-meta">
@@ -212,9 +198,25 @@ function renderQuizzesGrid() {
     const delBtn = tile.querySelector(".btn-del");
     if (delBtn) {
       delBtn.addEventListener("click", async () => {
-        if (!confirm(`Czy na pewno usunąć quiz „${quiz.tytul}”?`)) return;
+        const promptMsg =
+          currentUserPlan === "free"
+            ? `Czy na pewno usunąć quiz „${quiz.tytul}”?\n\nℹ️ Plan Start (Darmowy): po tym usunięciu zostanie Ci ${remainingDeletes - 1} z ${FREE_DELETE_LIMIT} darmowych usunięć.`
+            : `Czy na pewno usunąć quiz „${quiz.tytul}”?`;
+
+        if (!confirm(promptMsg)) return;
+
         try {
           await deleteDoc(doc(db, "quizzes", quiz.id));
+
+          if (currentUserPlan === "free") {
+            freeDeletesUsed += 1;
+            await setDoc(
+              doc(db, "users", currentUser.uid),
+              { usuniete_quizy_count: freeDeletesUsed },
+              { merge: true }
+            );
+          }
+
           await loadUserQuizzes(currentUser.uid);
         } catch (err) {
           alert("Nie udało się usunąć quizu: " + err.message);
@@ -224,8 +226,6 @@ function renderQuizzesGrid() {
 
     quizzesGrid.appendChild(tile);
 
-  });
-}
 // 3. PRZYCISK UAT: DODANIE PRZYKŁADOWEGO QUIZU DO FIRESTORE
 document.getElementById("btn-seed-sample").addEventListener("click", async () => {
   if (!currentUser) return;
