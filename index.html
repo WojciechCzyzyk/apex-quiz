@@ -219,15 +219,14 @@
 
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <p>
-        💡 Chcesz, aby Twoje dziecko nie tylko uczyło się z quizów, ale <strong>samo potrafiło zaprogramować taką aplikację</strong>?
-        Poznaj naszą rodzinną szkołę: <a href="https://wojciechczyzyk.github.io/sarenka/index.html" target="_blank" rel="noopener">Akademia Cyfrowej Inżynierii APEX →</a>
-      </p>
-      <p class="copyright">&copy; 2026 APEX Quiz • Sprawdzone w praktyce przez uczniów z Jeleniej Góry 🚀</p>
-    </div>
-  </footer>
+    <!-- WSPÓLNA STOPKA AKADEMII -->
+  <div id="shared-footer-container"></div>
+  <script>
+    fetch("stopka.html")
+      .then(r => r.ok ? r.text() : "")
+      .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
+  </script>
+
 
   <script src="app.js"></script>
 </body>
