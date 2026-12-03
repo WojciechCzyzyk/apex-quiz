@@ -144,11 +144,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response.ok) {
         const rawText = await response.text();
         try {
-          const parsed = JSON.parse(rawText);
-          if (parsed && Array.isArray(parsed.pytania) && parsed.pytania.length > 0) {
-            quizPayload = { ...parsed, createdAtMs: Date.now() };
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed && Array.isArray(parsed.pytania) && parsed.pytania.length > 0) {
+              quizPayload = { ...parsed, createdAtMs: Date.now() };
+            }
           }
         } catch (_) {}
+
 
         if (!quizPayload) {
           quizPayload = buildInstantPreviewQuiz(imie, klasa, przedmiot, payload.zakres_tematu);
