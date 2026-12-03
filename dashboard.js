@@ -1,5 +1,6 @@
 // dashboard.js — Logika autoryzacji, bazy Firestore i odtwarzacza quizów (APEX Quiz)
 import { auth, db, googleProvider } from "./firebase-config.js";
+import { APEX_CONFIG, compressImagesBatch } from "./apex-config.js";
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -30,7 +31,7 @@ const quizzesGrid = document.getElementById("quizzes-grid");
 const emptyState = document.getElementById("empty-state");
 const quizzesCountEl = document.getElementById("quizzes-count");
 
-const FREE_DELETE_LIMIT = 10; // Łatwa zmiana limitu kasowania dla planu Start (docelowo np. 1 lub 2)
+const FREE_DELETE_LIMIT = APEX_CONFIG.FREE_DELETE_LIMIT; // Łatwa zmiana limitu kasowania dla planu Start (docelowo np. 1 lub 2)
 
 let currentUser = null;
 let currentUserPlan = "free";
