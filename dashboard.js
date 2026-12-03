@@ -168,10 +168,21 @@ async function loadUserQuizzes(uid) {
   snapshot.forEach((docSnap) => {
     userQuizzes.push({ id: docSnap.id, ...docSnap.data() });
   });
+//------------------------renderQuizzesGrid-------------------------------------------------
+ function renderQuizzesGrid() {
+  quizzesCountEl.textContent = userQuizzes.length;
+  quizzesGrid.innerHTML = "";
 
-  userQuizzes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-  renderQuizzesGrid();
-}
+  if (userQuizzes.length === 0) {
+    emptyState.classList.remove("hidden");
+    return;
+  }
+  emptyState.classList.add("hidden");
+
+  userQuizzes.forEach((quiz) => {
+    const tile = document.createElement("article");
+    tile.className = "quiz-tile";
+    const count = Array.isArray(quiz.pytania) ? quiz.pytania.length : 0;
 
     const remainingDeletes = Math.max(0, FREE_DELETE_LIMIT - freeDeletesUsed);
     const canDelete = currentUserPlan !== "free" || remainingDeletes > 0;
@@ -225,7 +236,10 @@ async function loadUserQuizzes(uid) {
     }
 
     quizzesGrid.appendChild(tile);
+  });
+}
 
+//---------------------------------------------------------------------------------------------------------------
 // 3. PRZYCISK UAT: DODANIE PRZYKŁADOWEGO QUIZU DO FIRESTORE
 document.getElementById("btn-seed-sample").addEventListener("click", async () => {
   if (!currentUser) return;
