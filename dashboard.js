@@ -1,6 +1,6 @@
 // dashboard.js — Logika autoryzacji, bazy Firestore i odtwarzacza quizów (APEX Quiz)
 import { auth, db, googleProvider } from "./firebase-config.js";
-import { APEX_CONFIG, compressImagesBatch } from "./apex-config.js";
+import { APEX_CONFIG, compressImagesBatch, submitHotPayCheckout } from "./apex-config.js";
 import {
   onAuthStateChanged,
   signInWithPopup,
