@@ -93,22 +93,29 @@ btnLogout.addEventListener("click", () => signOut(auth));
 // 2. OBSERWATOR STANU ZALOGOWANIA
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
+  const userMenuWrapper = document.getElementById("user-menu-wrapper");
+  const topbarPlanPill = document.getElementById("topbar-plan-pill");
+  const topbarCountPill = document.getElementById("topbar-count-pill");
+
   if (!user) {
     authSection.classList.remove("hidden");
     dashboardSection.classList.add("hidden");
     playerSection.classList.add("hidden");
-    btnLogout.classList.add("hidden");
+    if (userMenuWrapper) userMenuWrapper.classList.add("hidden");
+    if (topbarPlanPill) topbarPlanPill.classList.add("hidden");
+    if (topbarCountPill) topbarCountPill.classList.add("hidden");
     return;
   }
 
   authSection.classList.add("hidden");
   playerSection.classList.add("hidden");
   dashboardSection.classList.remove("hidden");
-  btnLogout.classList.remove("hidden");
+  if (userMenuWrapper) userMenuWrapper.classList.remove("hidden");
+  if (topbarPlanPill) topbarPlanPill.classList.remove("hidden");
+  if (topbarCountPill) topbarCountPill.classList.remove("hidden");
 
-  const displayName = user.displayName || user.email.split("@")[0];
-  document.getElementById("user-greeting").textContent = `Cześć, ${displayName}! 👋`;
-  document.getElementById("user-email-label").textContent = user.email;
+  const defaultNick = user.displayName ? user.displayName.split(" ")[0] : user.email.split("@")[0];
+  document.getElementById("topbar-username").textContent = defaultNick;
 
   await ensureUserProfile(user);
   await claimPendingTempQuiz(user.uid);
