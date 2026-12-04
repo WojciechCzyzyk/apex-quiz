@@ -131,3 +131,50 @@ function resizeSingleImage(file) {
     reader.readAsDataURL(file);
   });
 }
+// Wysyłka bezpiecznego formularza płatności do HotPay (BLIK / Przelewy)
+export function submitHotPayCheckout(planKey, user) {
+  const cfg = APEX_CONFIG.HOTPAY;
+  if (!cfg || !cfg.ENABLED) {
+    alert(cfg?.DISABLED_MSG || "Płatności online są chwilowo wyłączone.");
+    return false;
+  }
+  if (!user || !user.uid) {
+    alert("Zaloguj się najpierw na swoje konto, aby przypisać pakiet.");
+    return false;
+  }
+  const planObj = cfg.PLANS[planKey];
+  if (!planObj) {
+    alert("Nieznany pakiet płatności.");
+    return false;
+  }
+
+  // Kodujemy UID oraz klucz pakietu w ID_ZAMOWIENIA: np. "uid123|yearly|1733290000"
+  const orderId = `${user.uid}|${planObj.id}|${Date.now()}`;
+
+  const fields = {
+    SEKRET: cfg.SEKRET,
+    KWOTA: planObj.amount,
+    NAZWA_USLUGI: planObj.name,
+    ADRES_WWW: cfg.RETURN_URL,
+    ID_ZAMOWIENIA: orderId,
+    EMAIL: user.email || "",
+    DANE_OSOBOWE: user.displayName || ""
+  };
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = cfg.ENDPOINT;
+  form.style.display = "none";
+
+  Object.entries(fields).forEach(([key, val]) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = val;
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  return true;
+}
