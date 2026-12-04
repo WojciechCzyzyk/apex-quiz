@@ -87,20 +87,18 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
-    const imie = document.getElementById("imie-dziecka").value.trim() || "Ucznia";
+    const rawImie = document.getElementById("imie-dziecka").value.trim() || "Ucznia";
     const klasa = document.getElementById("klasa").value || "Klasa 4-6";
-    const rawPrzedmiot = document.getElementById("przedmiot").value.trim() || "Przedmiot";
+    const przedmiot = document.getElementById("przedmiot").value.trim() || "Przedmiot";
     const zakres = textareaZakres.value.trim();
 
-    // Tylna furtka VIP: prefiks "PRO " lub "PRO:" na początku przedmiotu
-    const isProInvite = /^pro(?:\s*:|\s+)/i.test(rawPrzedmiot);
-    const przedmiot = isProInvite
-      ? rawPrzedmiot.replace(/^pro(?:\s*:|\s+)/i, "").trim() || "Przedmiot"
-      : rawPrzedmiot;
+ // Kod VIP/PRO z apex-config.js w polu Imię (np. "PRO Janek")
+ const { isPro: isProInvite, cleanName: imie } = parseProInviteName(rawImie, "Ucznia");
 
-    if (isProInvite) {
-      localStorage.setItem("apex_unlock_pro", "1");
-    }
+ if (isProInvite) {
+   localStorage.setItem("apex_unlock_pro", "1");
+ }
+
 
     submitBtn.disabled = true;
     submitBtn.textContent = "⏳ Generowanie pakietu nauki...";
