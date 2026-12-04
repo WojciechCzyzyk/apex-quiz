@@ -20,7 +20,7 @@ export const APEX_CONFIG = {
     YEARLY: 49.90,
     PRO_LIFETIME: 199.00,
     VIP_SINGLE: 49.00
-  }
+  },
   // 4. Bramka płatności HotPay (BLIK / Przelew online) — Circuit Breaker
   HOTPAY: {
     ENABLED: false, // Zmień na true po akceptacji konta i wklejeniu klucza SEKRET
