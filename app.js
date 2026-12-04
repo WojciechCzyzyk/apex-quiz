@@ -1,3 +1,5 @@
+import { APEX_CONFIG, compressImagesBatch, parseProInviteName } from "./apex-config.js";
+
 import { APEX_CONFIG, compressImagesBatch } from "./apex-config.js";
 
 document.addEventListener("DOMContentLoaded", () => {
