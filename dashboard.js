@@ -96,6 +96,7 @@ onAuthStateChanged(auth, async (user) => {
   const userMenuWrapper = document.getElementById("user-menu-wrapper");
   const topbarPlanPill = document.getElementById("topbar-plan-pill");
   const topbarCountPill = document.getElementById("topbar-count-pill");
+  const btnToggleCreator = document.getElementById("btn-toggle-dash-creator");
 
   if (!user) {
     authSection.classList.remove("hidden");
@@ -104,6 +105,7 @@ onAuthStateChanged(auth, async (user) => {
     if (userMenuWrapper) userMenuWrapper.classList.add("hidden");
     if (topbarPlanPill) topbarPlanPill.classList.add("hidden");
     if (topbarCountPill) topbarCountPill.classList.add("hidden");
+    if (btnToggleCreator) btnToggleCreator.classList.add("hidden");
     return;
   }
 
@@ -113,6 +115,8 @@ onAuthStateChanged(auth, async (user) => {
   if (userMenuWrapper) userMenuWrapper.classList.remove("hidden");
   if (topbarPlanPill) topbarPlanPill.classList.remove("hidden");
   if (topbarCountPill) topbarCountPill.classList.remove("hidden");
+  if (btnToggleCreator) btnToggleCreator.classList.remove("hidden");
+
 
   const defaultNick = user.displayName ? user.displayName.split(" ")[0] : user.email.split("@")[0];
   document.getElementById("topbar-username").textContent = defaultNick;
