@@ -18,7 +18,12 @@
       <span id="topbar-count-pill" class="badge-beta hidden" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">📚 Quizy: <strong id="quizzes-count">0</strong></span>
     </div>
 
-    <nav class="dash-nav" style="position: relative;">
+      <nav class="dash-nav" style="position: relative; display: flex; align-items: center; gap: 10px;">
+      <button id="btn-toggle-dash-creator" class="btn-primary hidden" type="button" style="padding: 7px 14px; font-size: 0.9rem;">
+        ✨ Stwórz nowy quiz AI
+      </button>
+        <!-- (reszta rozwijanego menu bez zmian) -->
+
       <div id="user-menu-wrapper" class="hidden" style="position: relative;">
         <button id="btn-user-menu" type="button" class="btn-secondary" style="display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-color: #30363d; background: #161b22;">
           <span id="topbar-avatar" style="font-size: 1.15rem;">🦊</span>
