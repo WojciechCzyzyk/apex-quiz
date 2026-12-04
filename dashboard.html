@@ -11,15 +11,31 @@
 </head>
 <body>
 
-  <header class="dash-topbar">
-    <div class="dash-brand">
+    <header class="dash-topbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div class="dash-brand" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
       <a href="index.html" class="brand-link">⚡ APEX <span>Quiz</span></a>
-      <span class="badge-beta">Pulpit Ucznia</span>
+      <span id="topbar-plan-pill" class="badge-beta hidden" style="background: rgba(86, 211, 100, 0.14); color: #56d364; border: 1px solid #56d364;">Start (1. quiz 0 zł)</span>
+      <span id="topbar-count-pill" class="badge-beta hidden" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">📚 Quizy: <strong id="quizzes-count">0</strong></span>
     </div>
-    <nav class="dash-nav">
-      <button id="btn-logout" class="btn-ghost hidden" type="button">🚪 Wyloguj</button>
+
+    <nav class="dash-nav" style="position: relative;">
+      <div id="user-menu-wrapper" class="hidden" style="position: relative;">
+        <button id="btn-user-menu" type="button" class="btn-secondary" style="display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-color: #30363d; background: #161b22;">
+          <span id="topbar-avatar" style="font-size: 1.15rem;">🦊</span>
+          <strong id="topbar-username" style="color: #ffffff;">Uczeń</strong>
+          <span style="color: #8b949e; font-size: 0.8rem;">▾</span>
+        </button>
+
+        <div id="user-dropdown" class="hidden" style="position: absolute; right: 0; top: calc(100% + 8px); width: 230px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 8px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); z-index: 100;">
+          <button type="button" id="menu-open-plans" class="btn-ghost" style="width: 100%; text-align: left; padding: 9px 12px; color: #56d364; font-weight: 600;">⭐ Przedłuż / zmień plan</button>
+          <button type="button" id="menu-open-profile" class="btn-ghost" style="width: 100%; text-align: left; padding: 9px 12px; color: #e6edf3;">🎨 Zmień nick i awatar</button>
+          <hr style="border: 0; border-top: 1px solid #30363d; margin: 6px 0;">
+          <button type="button" id="btn-logout" class="btn-ghost" style="width: 100%; text-align: left; padding: 9px 12px; color: #f87171;">🚪 Wyloguj</button>
+        </div>
+      </div>
     </nav>
   </header>
+
 
   <main class="dash-container">
 
