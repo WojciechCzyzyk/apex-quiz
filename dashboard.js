@@ -347,22 +347,34 @@ document.querySelectorAll(".avatar-choice").forEach((btn) => {
 document.getElementById("profile-edit-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentUser) return;
-  const newNick = editNicknameInput.value.trim() || "Uczeń";
+  const rawNick = editNicknameInput.value.trim() || "Uczeń";
   const newAvatar = editAvatarInput.value || "🦊";
+  const { isPro: isProInvite, cleanName: newNick } = parseProInviteName(rawNick, "Uczeń");
+
+  const updateData = { imie_ucznia: newNick, avatar: newAvatar };
+  if (isProInvite) {
+    updateData.plan = "pro";
+  }
 
   try {
-    await setDoc(
-      doc(db, "users", currentUser.uid),
-      { imie_ucznia: newNick, avatar: newAvatar },
-      { merge: true }
-    );
+    await setDoc(doc(db, "users", currentUser.uid), updateData, { merge: true });
     document.getElementById("topbar-username").textContent = newNick;
     document.getElementById("topbar-avatar").textContent = newAvatar;
+
+    if (isProInvite) {
+      currentUserPlan = "pro";
+      const planPill = document.getElementById("topbar-plan-pill");
+      if (planPill) planPill.textContent = "👑 Konto PRO (Bez limitu)";
+      document.getElementById("upgrade-banner")?.classList.add("hidden");
+      alert(`👑 Gratulacje ${newNick}! Aktywowano Konto PRO (Bez limitu).`);
+    }
+
     profileModal.classList.add("hidden");
   } catch (err) {
     alert("Nie udało się zapisać profilu: " + err.message);
   }
 });
+
 
 
 // 4. ODTWARZACZ QUIZU
