@@ -308,6 +308,57 @@ document.getElementById("menu-open-plans")?.addEventListener("click", () => {
   }
 });
 
+// MODAL ZMIANY NICKU I AWATARA
+const profileModal = document.getElementById("profile-modal");
+const editNicknameInput = document.getElementById("edit-nickname");
+const editAvatarInput = document.getElementById("edit-avatar");
+
+document.getElementById("menu-open-profile")?.addEventListener("click", () => {
+  userDropdown.classList.add("hidden");
+  editNicknameInput.value = document.getElementById("topbar-username").textContent.trim();
+  const currentAv = document.getElementById("topbar-avatar").textContent.trim() || "🦊";
+  editAvatarInput.value = currentAv;
+
+  document.querySelectorAll(".avatar-choice").forEach((btn) => {
+    btn.style.borderColor = btn.getAttribute("data-avatar") === currentAv ? "#56d364" : "#30363d";
+  });
+  profileModal.classList.remove("hidden");
+});
+
+document.getElementById("btn-close-profile-modal")?.addEventListener("click", () => {
+  profileModal.classList.add("hidden");
+});
+
+document.querySelectorAll(".avatar-choice").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const chosen = btn.getAttribute("data-avatar");
+    editAvatarInput.value = chosen;
+    document.querySelectorAll(".avatar-choice").forEach((b) => {
+      b.style.borderColor = b === btn ? "#56d364" : "#30363d";
+    });
+  });
+});
+
+document.getElementById("profile-edit-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const newNick = editNicknameInput.value.trim() || "Uczeń";
+  const newAvatar = editAvatarInput.value || "🦊";
+
+  try {
+    await setDoc(
+      doc(db, "users", currentUser.uid),
+      { imie_ucznia: newNick, avatar: newAvatar },
+      { merge: true }
+    );
+    document.getElementById("topbar-username").textContent = newNick;
+    document.getElementById("topbar-avatar").textContent = newAvatar;
+    profileModal.classList.add("hidden");
+  } catch (err) {
+    alert("Nie udało się zapisać profilu: " + err.message);
+  }
+});
+
 
 // 4. ODTWARZACZ QUIZU
 function startQuiz(quiz) {
