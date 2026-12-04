@@ -579,13 +579,9 @@ dashForm.addEventListener("submit", async (e) => {
   dashStatus.textContent = "";
 
       try {
-        const rawImie = document.getElementById("dash-imie").value.trim() || "Ucznia";
-    const rawPrzedmiot = document.getElementById("dash-przedmiot").value.trim();
-    const proRegex = /^pro(?:\s*:|\s+)/i;
-    const hasProCode = proRegex.test(rawPrzedmiot) || proRegex.test(rawImie);
-
-    const imie = rawImie.replace(proRegex, "").trim() || "Ucznia";
-    const przedmiot = rawPrzedmiot.replace(proRegex, "").trim() || "Przedmiot";
+    const rawImie = document.getElementById("dash-imie").value.trim() || "Ucznia";
+    const przedmiot = document.getElementById("dash-przedmiot").value.trim() || "Przedmiot";
+    const { isPro: hasProCode, cleanName: imie } = parseProInviteName(rawImie, "Ucznia");
 
     const userRef = doc(db, "users", currentUser.uid);
     const userSnap = await getDoc(userRef);
@@ -595,12 +591,11 @@ dashForm.addEventListener("submit", async (e) => {
       userPlan = "pro";
       currentUserPlan = "pro";
       await setDoc(userRef, { plan: "pro" }, { merge: true });
-      const planBadge = document.getElementById("user-plan-badge");
-      if (planBadge) {
-        planBadge.textContent = "👑 Konto PRO (Bez limitu)";
-        planBadge.classList.add("plan-pro");
-      }
+      const planPill = document.getElementById("topbar-plan-pill");
+      if (planPill) planPill.textContent = "👑 Konto PRO (Bez limitu)";
+      document.getElementById("upgrade-banner")?.classList.add("hidden");
     }
+   
 
 
     const isPro = userPlan !== "free";
