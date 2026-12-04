@@ -21,6 +21,33 @@ export const APEX_CONFIG = {
     PRO_LIFETIME: 199.00,
     VIP_SINGLE: 49.00
   }
+  // 4. Bramka płatności HotPay (BLIK / Przelew online) — Circuit Breaker
+  HOTPAY: {
+    ENABLED: false, // Zmień na true po akceptacji konta i wklejeniu klucza SEKRET
+    ENDPOINT: "https://hotpay.pl",
+    SEKRET: "TU_WKLEISZ_SWOJ_SEKRET_Z_HOTPAY",
+    RETURN_URL: "https://wojciechczyzyk.github.io/apex-quiz/index.html",
+    DISABLED_MSG: "⏳ Bramka płatności BLIK/Przelew jest w trakcie końcowej aktywacji operatorskiej. Jeśli chcesz odblokować pakiet od razu, napisz na kontakt@apex-quiz.pl!",
+    PLANS: {
+      monthly: {
+        id: "monthly",
+        name: "APEX Quiz — Abonament Miesięczny (30 dni)",
+        amount: "9.90"
+      },
+      yearly: {
+        id: "yearly",
+        name: "APEX Quiz — Pakiet Rok Szkolny (12 miesięcy)",
+        amount: "49.90"
+      },
+      pro: {
+        id: "pro",
+        name: "APEX Quiz — Konto PRO No-Limit (Bezterminowo)",
+        amount: "199.00"
+      }
+    }
+  }
+
+  
 };
 
 // Pomocnicza funkcja kompresji listy plików <input type="file"> do lekkich JPEG Base64
