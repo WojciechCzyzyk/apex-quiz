@@ -21,6 +21,13 @@ export const APEX_CONFIG = {
     PRO_LIFETIME: 199.00,
     VIP_SINGLE: 49.00
   },
+
+ // Konfiguracja kodu VIP/PRO w polu Imię/Nick (np. "PRO Janek" lub "VIP2026 Ania")
+  PRO_INVITE: {
+    ENABLED: true,    // Ustaw na false, aby całkowicie wyłączyć aktywację konta PRO prefiksem
+    PREFIX: "PRO"     // Dowolne tajne słowo-klucz (bez rozróżniania wielkości liter)
+  },
+  
   // 4. Bramka płatności HotPay (BLIK / Przelew online) — Circuit Breaker
   HOTPAY: {
     ENABLED: false, // Zmień na true po akceptacji konta i wklejeniu klucza SEKRET
