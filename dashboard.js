@@ -6,7 +6,8 @@ import {
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut
+  signOut,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   doc,
@@ -620,4 +621,18 @@ dashForm.addEventListener("submit", async (e) => {
   }
 });
 
+document.getElementById("btn-reset-password").addEventListener("click", async () => {
+  clearError();
+  const email = document.getElementById("auth-email").value.trim();
+  if (!email) {
+    showError("Wpisz najpierw swój adres e-mail powyżej, aby wysłać link do zmiany hasła.");
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert(`✅ Wysłaliśmy wiadomość z linkiem do ustawienia nowego hasła na adres: ${email}`);
+  } catch (err) {
+    showError("Nie udało się wysłać linku resetującego: " + err.message);
+  }
+});
 
