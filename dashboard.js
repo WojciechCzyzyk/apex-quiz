@@ -125,35 +125,35 @@ onAuthStateChanged(auth, async (user) => {
 async function ensureUserProfile(user) {
   const userRef = doc(db, "users", user.uid);
   const snap = await getDoc(userRef);
-  const planBadge = document.getElementById("user-plan-badge");
+  const planPill = document.getElementById("topbar-plan-pill");
+  const upgradeBanner = document.getElementById("upgrade-banner");
   const hasProInvite = localStorage.getItem("apex_unlock_pro") === "1";
 
   const labels = {
     free: "Start (1. quiz 0 zł)",
-    monthly: "Abonament Miesięczny",
-    yearly: "Pakiet Rok Szkolny",
+    monthly: "📅 Abonament Miesięczny",
+    yearly: "⭐ Pakiet Rok Szkolny",
     pro: "👑 Konto PRO (Bez limitu)"
   };
 
+  let currentPlan = "free";
   if (!snap.exists()) {
-    const startPlan = hasProInvite ? "pro" : "free";
-    currentUserPlan = startPlan;
+    currentPlan = hasProInvite ? "pro" : "free";
     freeDeletesUsed = 0;
 
     await setDoc(userRef, {
       email: user.email,
       imie_ucznia: user.displayName || "",
-      plan: startPlan,
+      avatar: "🦊",
+      plan: currentPlan,
       darmowy_quiz_uzyty: false,
       usuniete_quizy_count: 0,
       utworzono: serverTimestamp()
     });
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
-    planBadge.textContent = labels[startPlan];
-    if (startPlan === "pro") planBadge.classList.add("plan-pro");
   } else {
     const data = snap.data();
-    let currentPlan = data.plan || "free";
+    currentPlan = data.plan || "free";
     freeDeletesUsed = Number(data.usuniete_quizy_count || 0);
 
     if (hasProInvite && currentPlan !== "pro") {
@@ -161,11 +161,26 @@ async function ensureUserProfile(user) {
       await setDoc(userRef, { plan: "pro" }, { merge: true });
     }
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
-    currentUserPlan = currentPlan;
-    planBadge.textContent = labels[currentPlan] || labels.free;
-    if (currentPlan === "pro") planBadge.classList.add("plan-pro");
+
+    if (data.imie_ucznia) {
+      document.getElementById("topbar-username").textContent = data.imie_ucznia;
+    }
+    if (data.avatar) {
+      document.getElementById("topbar-avatar").textContent = data.avatar;
+    }
+  }
+
+  currentUserPlan = currentPlan;
+  if (planPill) planPill.textContent = labels[currentPlan] || labels.free;
+  if (upgradeBanner) {
+    if (currentPlan === "free") {
+      upgradeBanner.classList.remove("hidden");
+    } else {
+      upgradeBanner.classList.add("hidden");
+    }
   }
 }
+
 
 
 
