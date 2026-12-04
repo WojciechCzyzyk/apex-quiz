@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+
+Sitemap: https://wojciechczyzyk.github.io/apex-quiz/sitemap.xml
