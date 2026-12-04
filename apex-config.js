@@ -185,3 +185,22 @@ export function submitHotPayCheckout(planKey, user) {
   form.submit();
   return true;
 }
+// Rozpoznaje prefiks z APEX_CONFIG.PRO_INVITE (np. "PRO Janek" -> { isPro: true, cleanName: "Janek" })
+export function parseProInviteName(rawName, fallbackName = "Uczeń") {
+  const trimmed = (rawName || "").trim();
+  const cfg = APEX_CONFIG.PRO_INVITE;
+
+  if (!cfg || !cfg.ENABLED || !cfg.PREFIX) {
+    return { isPro: false, cleanName: trimmed || fallbackName };
+  }
+
+  const escapedPrefix = cfg.PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`^${escapedPrefix}(?:\\s*:|\\s+|-)`, "i");
+
+  if (regex.test(trimmed)) {
+    const cleaned = trimmed.replace(regex, "").trim() || fallbackName;
+    return { isPro: true, cleanName: cleaned };
+  }
+
+  return { isPro: false, cleanName: trimmed || fallbackName };
+}
