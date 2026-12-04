@@ -579,7 +579,7 @@ dashForm.addEventListener("submit", async (e) => {
   dashStatus.textContent = "";
 
       try {
-    const rawImie = document.getElementById("dash-imie").value.trim() || "Ucznia";
+        const rawImie = document.getElementById("dash-imie").value.trim() || "Ucznia";
     const rawPrzedmiot = document.getElementById("dash-przedmiot").value.trim();
     const proRegex = /^pro(?:\s*:|\s+)/i;
     const hasProCode = proRegex.test(rawPrzedmiot) || proRegex.test(rawImie);
@@ -601,6 +601,7 @@ dashForm.addEventListener("submit", async (e) => {
         planBadge.classList.add("plan-pro");
       }
     }
+
 
     const isPro = userPlan !== "free";
 
