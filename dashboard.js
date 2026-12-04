@@ -284,56 +284,30 @@ if (new URLSearchParams(window.location.search).get("payment") === "return") {
 }
 
 //---------------------------------------------------------------------------------------------------------------
-// 3. PRZYCISK UAT: DODANIE PRZYKŁADOWEGO QUIZU DO FIRESTORE
-document.getElementById("btn-seed-sample").addEventListener("click", async () => {
-  if (!currentUser) return;
-  const btn = document.getElementById("btn-seed-sample");
-  btn.disabled = true;
-  btn.textContent = "⏳ Zapisywanie w chmurze...";
+// 3. ROZWIJANE MENU UŻYTKOWNIKA W GÓRNYM PASKU
+const btnUserMenu = document.getElementById("btn-user-menu");
+const userDropdown = document.getElementById("user-dropdown");
 
-  try {
-    await addDoc(collection(db, "quizzes"), {
-      ownerUid: currentUser.uid,
-      tytul: "Układ Słoneczny i Planety — Powtórka",
-      przedmiot: "Przyroda / Geografia",
-      klasa: "5",
-      opis: "Przykładowy quiz wygenerowany w APEX Quiz do szybkiego przetestowania pulpitu.",
-      createdAtMs: Date.now(),
-      pytania: [
-        {
-          pytanie: "Która planeta znajduje się najbliżej Słońca?",
-          opcje: ["Wenus", "Merkury", "Mars", "Ziemia"],
-          poprawna: 1,
-          wyjasnienie: "Merkury jest pierwszą i najmniejszą planetą od Słońca."
-        },
-        {
-          pytanie: "Która planeta słynie z najbardziej efektownego układu pierścieni?",
-          opcje: ["Saturn", "Jowisz", "Uran", "Neptun"],
-          poprawna: 0,
-          wyjasnienie: "Pierścienie Saturna składają się głównie z lodu i okruchów skalnych."
-        },
-        {
-          pytanie: "Co powoduje zmianę pór roku na Ziemi?",
-          opcje: [
-            "Odległość Ziemi od Księżyca",
-            "Nachylenie osi ziemskiej podczas ruchu obiegowego wokół Słońca",
-            "Ruch obrotowy Ziemi wokół własnej osi",
-            "Fazy Księżyca"
-          ],
-          poprawna: 1,
-          wyjasnienie: "Oś Ziemi jest nachylona pod kątem ok. 23,5 stopnia."
-        }
-      ],
-      sciagawka_html: "<h2>Ściągawka przed sprawdzianem: Układ Słoneczny</h2><p><strong>Kolejność planet od Słońca:</strong> Merkury, Wenus, Ziemia, Mars, Jowisz, Saturn, Uran, Neptun.</p><ul><li><strong>Planety skaliste:</strong> Merkury, Wenus, Ziemia, Mars.</li><li><strong>Gazowe olbrzymy:</strong> Jowisz (największy) i Saturn (pierścienie).</li><li><strong>Ruch obrotowy (24 h):</strong> dzień i noc.</li><li><strong>Ruch obiegowy (365 dni + nachylenie osi):</strong> pory roku.</li></ul>"
-    });
-    await loadUserQuizzes(currentUser.uid);
-  } catch (err) {
-    alert("Błąd zapisu w Firestore (sprawdź reguły Security Rules): " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "🎁 Dodaj przykładowy quiz testowy";
+if (btnUserMenu && userDropdown) {
+  btnUserMenu.addEventListener("click", (e) => {
+    e.stopPropagation();
+    userDropdown.classList.toggle("hidden");
+  });
+
+  document.addEventListener("click", () => {
+    userDropdown.classList.add("hidden");
+  });
+}
+
+document.getElementById("menu-open-plans")?.addEventListener("click", () => {
+  userDropdown.classList.add("hidden");
+  const upgradeBanner = document.getElementById("upgrade-banner");
+  if (upgradeBanner) {
+    upgradeBanner.classList.toggle("hidden");
+    upgradeBanner.scrollIntoView({ behavior: "smooth" });
   }
 });
+
 
 // 4. ODTWARZACZ QUIZU
 function startQuiz(quiz) {
