@@ -244,6 +244,21 @@ async function loadUserQuizzes(uid) {
     quizzesGrid.appendChild(tile);
   });
 }
+// 8. OBSŁUGA PRZYCISKÓW ZAKUPU PAKIETÓW (HOTPAY)
+document.querySelectorAll(".btn-buy-plan").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const planKey = btn.getAttribute("data-plan");
+    submitHotPayCheckout(planKey, currentUser);
+  });
+});
+
+// Powiadomienie po powrocie z bramki HotPay
+if (new URLSearchParams(window.location.search).get("payment") === "return") {
+  window.history.replaceState({}, document.title, window.location.pathname);
+  setTimeout(() => {
+    alert("✅ Dziękujemy za płatność! Jeśli wpłata została zatwierdzona, Twój nowy pakiet zostanie aktywowany automatycznie w ciągu kilkunastu sekund (odśwież stronę, jeśli status jeszcze się nie zmienił).");
+  }, 600);
+}
 
 //---------------------------------------------------------------------------------------------------------------
 // 3. PRZYCISK UAT: DODANIE PRZYKŁADOWEGO QUIZU DO FIRESTORE
