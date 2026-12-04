@@ -221,6 +221,40 @@
       </div>
     </section>
 
+    <!-- MODAL EDYCJI NICKU I AWATARA -->
+    <div id="profile-modal" class="modal-backdrop hidden">
+      <div class="modal-window" style="max-width: 440px;">
+        <div class="modal-header">
+          <h3>🎨 Twój Nick i Awatar</h3>
+          <button id="btn-close-profile-modal" class="btn-ghost" type="button">✖</button>
+        </div>
+        <form id="profile-edit-form" style="padding: 16px;">
+          <div class="form-group">
+            <label for="edit-nickname">Twój nick lub imię (wyświetlane na pasku)</label>
+            <input type="text" id="edit-nickname" placeholder="np. Bartek, Zuzia, wczyzyk" maxlength="24" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 14px;">
+            <label>Wybierz swój awatar</label>
+            <div id="avatar-picker" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px;">
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦊" style="font-size: 1.5rem; padding: 10px;">🦊</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🐱" style="font-size: 1.5rem; padding: 10px;">🐱</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦄" style="font-size: 1.5rem; padding: 10px;">🦄</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🚀" style="font-size: 1.5rem; padding: 10px;">🚀</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦉" style="font-size: 1.5rem; padding: 10px;">🦉</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🤖" style="font-size: 1.5rem; padding: 10px;">🤖</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="👑" style="font-size: 1.5rem; padding: 10px;">👑</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🎮" style="font-size: 1.5rem; padding: 10px;">🎮</button>
+            </div>
+            <input type="hidden" id="edit-avatar" value="🦊">
+          </div>
+
+          <button type="submit" class="btn-primary btn-full" style="margin-top: 18px;">💾 Zapisz zmiany</button>
+        </form>
+      </div>
+    </div>
+
+    
     <!-- MODAL PODGLĄDU ŚCIĄGAWKI PDF DO DRUKU -->
     <div id="cheatsheet-modal" class="modal-backdrop hidden">
       <div class="modal-window">
