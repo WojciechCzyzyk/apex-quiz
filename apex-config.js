@@ -204,6 +204,38 @@ export function parseProInviteName(rawName, fallbackName = "Uczeń") {
 
   return { isPro: false, cleanName: trimmed || fallbackName };
 }
+
+// Cicha telemetria generowania quizów do Firestore REST API (bez blokowania użytkownika)
+async function sendGenerationTelemetry(entry) {
+  try {
+    const projectId = APEX_CONFIG.FIREBASE?.projectId;
+    const apiKey = APEX_CONFIG.FIREBASE?.apiKey;
+    if (!projectId || !apiKey) return;
+
+    const url = `https://googleapis.com{projectId}/databases/(default)/documents/generation_logs?key=${apiKey}`;
+    const body = {
+      fields: {
+        status: { stringValue: String(entry.status || "unknown") },
+        attempts: { integerValue: String(entry.attempts || 1) },
+        durationMs: { integerValue: String(Math.round(entry.durationMs || 0)) },
+        tryb: { stringValue: String(entry.tryb || "Tekst") },
+        przedmiot: { stringValue: String(entry.przedmiot || "-") },
+        liczba_pytan: { stringValue: String(entry.liczba_pytan || "Auto") },
+        email: { stringValue: String(entry.email || "gosc") },
+        errorMessage: { stringValue: String(entry.errorMessage || "") },
+        createdAtMs: { integerValue: String(Date.now()) }
+      }
+    };
+
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+
 // Niezawodne wywołanie Make.com + Gemini AI z automatycznym ponawianiem (3 próby) przy przeciążeniu
 export async function fetchQuizWithRetry(url, payload, onStatusUpdate = null, maxAttempts = 3) {
   let lastError = null;
