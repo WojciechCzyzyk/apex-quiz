@@ -230,10 +230,13 @@ async function loadUserQuizzes(uid) {
         <p class="muted-text">${quiz.opis || "Interaktywny trener przed sprawdzianem + ściągawka A4."}</p>
       </div>
       <div class="quiz-tile-actions">
-        <button class="btn-primary btn-play" type="button">🚀 Uruchom Quiz</button>
+        <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
+        <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
+        <button class="btn-secondary btn-key-pdf" type="button">🔑 Klucz PDF</button>
         ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
+
     `;
 
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
