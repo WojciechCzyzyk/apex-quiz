@@ -100,6 +100,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     submitBtn.disabled = true;
     submitBtn.textContent = "⏳ Generowanie pakietu nauki...";
+    let quizPayload = null;
+
+    try {
+      const tryb = inputTryb.value;
+      const payload = {
+        projekt: "APEX_Quiz_Kreator",
+        tryb_wejscia: tryb,
+        imie_dziecka: imie,
+        klasa: klasa,
+        przedmiot: przedmiot,
+        liczba_pytan: document.getElementById("liczba-pytan").value,
+        pakiet: document.getElementById("pakiet").value,
+        email: document.getElementById("email").value.trim()
+      };
+
+      if (tryb.startsWith("Ze zdjęć")) {
+        submitBtn.textContent = "📸 Kompresuję zdjęcia stron...";
+        const guestFilesInput = document.getElementById("guest-zdjecia-input");
+        const { images, totalMB } = await compressImagesBatch(guestFilesInput.files, isProInvite);
+        const uwagi = document.getElementById("uwagi-zdjecia").value.trim();
+
+        payload.zakres_tematu = uwagi || `Materiał ze zdjęć podręcznika (${images.length} str.)`;
+        payload.liczba_zdjec = images.length;
+        payload.waga_paczki_mb = totalMB;
+        payload.zdjecia_base64 = images;
+      } else {
+        payload.zakres_tematu = zakres;
+      }
+
+      submitBtn.textContent = "⏳ Generowanie pakietu nauki...";
 
     const parsed = await fetchQuizWithRetry(
      form.action,
