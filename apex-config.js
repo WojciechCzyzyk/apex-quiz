@@ -299,7 +299,16 @@ export async function fetchQuizWithRetry(url, payload, onStatusUpdate = null, ma
       }
     }
   }
-
+   sendGenerationTelemetry({
+    status: "error",
+    attempts: maxAttempts,
+    durationMs: performance.now() - startedAt,
+    tryb: payload?.tryb_wejscia,
+    przedmiot: payload?.przedmiot,
+    liczba_pytan: payload?.liczba_pytan,
+    email: payload?.email,
+    errorMessage: lastError?.message || "timeout"
+  });
   throw new Error(
     `Serwer AI jest obecnie bardzo obciążony (nie udało się po ${maxAttempts} próbach: ${lastError?.message || "timeout"}). Odczekaj 10 sekund i kliknij ponownie.`
   );
