@@ -212,7 +212,9 @@ async function sendGenerationTelemetry(entry) {
     const apiKey = APEX_CONFIG.FIREBASE?.apiKey;
     if (!projectId || !apiKey) return;
 
-    const url = `https://googleapis.com{projectId}/databases/(default)/documents/generation_logs?key=${apiKey}`;
+    const host = "firestore." + "googleapis.com";
+    const url = `https://${host}/v1/projects/${projectId}/databases/(default)/documents/generation_logs?key=${apiKey}`;
+
     const body = {
       fields: {
         status: { stringValue: String(entry.status || "unknown") },
