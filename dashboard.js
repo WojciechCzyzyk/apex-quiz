@@ -241,6 +241,9 @@ async function loadUserQuizzes(uid) {
 
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
     tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
+    tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
+    tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
+
 
     const delBtn = tile.querySelector(".btn-del");
     if (delBtn) {
