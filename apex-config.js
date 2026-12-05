@@ -239,6 +239,7 @@ async function sendGenerationTelemetry(entry) {
 // Niezawodne wywołanie Make.com + Gemini AI z automatycznym ponawianiem (3 próby) przy przeciążeniu
 export async function fetchQuizWithRetry(url, payload, onStatusUpdate = null, maxAttempts = 3) {
   let lastError = null;
+  const startedAt = performance.now();
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
