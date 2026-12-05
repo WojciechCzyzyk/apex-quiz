@@ -204,3 +204,60 @@ export function parseProInviteName(rawName, fallbackName = "Uczeń") {
 
   return { isPro: false, cleanName: trimmed || fallbackName };
 }
+// Niezawodne wywołanie Make.com + Gemini AI z automatycznym ponawianiem (3 próby) przy przeciążeniu
+export async function fetchQuizWithRetry(url, payload, onStatusUpdate = null, maxAttempts = 3) {
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      if (attempt > 1 && typeof onStatusUpdate === "function") {
+        onStatusUpdate(`⏳ Serwer AI jest chwilowo obciążony — ponawiam próbę (${attempt}/${maxAttempts})...`);
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 55000); // 55s limit czasu
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const rawText = await response.text();
+      if (!rawText || rawText.trim() === "Accepted") {
+        throw new Error("Przekroczono czas oczekiwania na odpowiedź AI (Accepted)");
+      }
+
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("Niekompletna odpowiedź z generatora AI");
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (!parsed || !Array.isArray(parsed.pytania) || parsed.pytania.length === 0) {
+        throw new Error("AI zwróciło pustą listę pytań");
+      }
+
+      return parsed; // Sukces!
+    } catch (err) {
+      lastError = err;
+      console.warn(`[APEX Retry] Próba ${attempt}/${maxAttempts} nieudana:`, err.message);
+
+      if (attempt < maxAttempts) {
+        const waitMs = attempt * 3000; // Odczekaj 3s po 1. próbie, 6s po 2. próbie
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+    }
+  }
+
+  throw new Error(
+    `Serwer AI jest obecnie bardzo obciążony (nie udało się po ${maxAttempts} próbach: ${lastError?.message || "timeout"}). Odczekaj 10 sekund i kliknij ponownie.`
+  );
+}
