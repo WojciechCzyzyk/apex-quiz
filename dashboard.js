@@ -477,18 +477,87 @@ document.getElementById("btn-back-to-grid").addEventListener("click", backToDash
 document.getElementById("btn-summary-back").addEventListener("click", backToDashboard);
 document.getElementById("btn-restart-quiz").addEventListener("click", () => startQuiz(activeQuiz));
 
-// 5. MODAL ŚCIĄGAWKI PDF
+// 5. MODAL DRUKU PDF A4: ŚCIĄGAWKA / CZYSTY TEST UCZNIA / OSOBNY KLUCZ ODPOWIEDZI
 const modal = document.getElementById("cheatsheet-modal");
 
 function openCheatsheet(quiz) {
-  document.getElementById("modal-cheatsheet-title").textContent = `📄 ${quiz.tytul}`;
+  document.getElementById("modal-cheatsheet-title").textContent = `📄 Ściągawka: ${quiz.tytul}`;
   document.getElementById("modal-cheatsheet-body").innerHTML =
     quiz.sciagawka_html || "<p>Brak zapisanej ściągawki dla tego quizu.</p>";
   modal.classList.remove("hidden");
 }
 
+function openTestSheet(quiz) {
+  const letters = ["A", "B", "C", "D", "E", "F"];
+  const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
+
+  const questionsHtml = pytania.map((q, idx) => {
+    const optsHtml = (q.opcje || []).map((opt, oIdx) => `
+      <div style="margin: 5px 0 5px 14px; font-size: 0.96rem; color: #111827;">
+        <span style="display: inline-block; width: 14px; height: 14px; border: 1.5px solid #111827; margin-right: 8px; vertical-align: middle;"></span>
+        <strong>${letters[oIdx] || oIdx + 1})</strong> ${opt}
+      </div>
+    `).join("");
+
+    return `
+      <div style="margin-bottom: 14px; page-break-inside: avoid;">
+        <div style="font-weight: 700; margin-bottom: 4px; color: #111827;">${idx + 1}. ${q.pytanie}</div>
+        ${optsHtml}
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("modal-cheatsheet-title").textContent = `📝 Arkusz testu (dla ucznia): ${quiz.tytul}`;
+  document.getElementById("modal-cheatsheet-body").innerHTML = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111827;">
+      <div style="border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem; color: #374151; margin-bottom: 8px;">
+          <span><strong>Imię i nazwisko:</strong> ......................................................</span>
+          <span><strong>Klasa:</strong> ............. &nbsp;&nbsp; <strong>Data:</strong> ....................</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="margin: 0; font-size: 1.18rem; color: #111827;">📝 ${quiz.tytul}</h2>
+          <span style="border: 1.5px solid #111827; padding: 4px 10px; font-weight: 700; font-size: 0.9rem;">Wynik: _____ / ${pytania.length} pkt</span>
+        </div>
+        <div style="font-size: 0.82rem; color: #4b5563; margin-top: 4px;">Przedmiot: ${quiz.przedmiot || "Ogólny"} • Zaznacz krzyżykiem [X] jedną prawidłową odpowiedź.</div>
+      </div>
+      ${questionsHtml}
+    </div>
+  `;
+  modal.classList.remove("hidden");
+}
+
+function openAnswerKey(quiz) {
+  const letters = ["A", "B", "C", "D", "E", "F"];
+  const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
+
+  const keyListHtml = pytania.map((q, idx) => {
+    const correctLetter = letters[q.poprawna] || "?";
+    const correctText = (q.opcje && q.opcje[q.poprawna]) ? q.opcje[q.poprawna] : "";
+    return `
+      <div style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; page-break-inside: avoid;">
+        <div style="font-weight: 700; color: #111827;">${idx + 1}. Odpowiedź: <span style="background: #dcfce7; border: 1px solid #16a34a; padding: 1px 7px; border-radius: 4px;">${correctLetter}</span> — ${correctText}</div>
+        ${q.wyjasnienie ? `<div style="font-size: 0.88rem; color: #374151; margin-top: 3px;">💡 <em>${q.wyjasnienie}</em></div>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("modal-cheatsheet-title").textContent = `🔑 Klucz odpowiedzi (Nauczyciel / Rodzic): ${quiz.tytul}`;
+  document.getElementById("modal-cheatsheet-body").innerHTML = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111827;">
+      <div style="border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 14px;">
+        <h2 style="margin: 0; font-size: 1.18rem; color: #111827;">🔑 Klucz odpowiedzi — ${quiz.tytul}</h2>
+        <div style="font-size: 0.85rem; color: #4b5563; margin-top: 3px;">Przedmiot: ${quiz.przedmiot || "Ogólny"} • Klasa: ${quiz.klasa || "4-6"} • Liczba pytań: ${pytania.length}</div>
+      </div>
+      ${keyListHtml}
+    </div>
+  `;
+  modal.classList.remove("hidden");
+}
+
 document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
 document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
+
 
 // 6. AUTO-PRZEJĘCIE TYMCZASOWEGO QUIZU Z KONTROLĄ LIMITU (1. quiz za 0 zł w planie free)
 async function claimPendingTempQuiz(uid) {
