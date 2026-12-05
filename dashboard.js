@@ -634,27 +634,14 @@ dashForm.addEventListener("submit", async (e) => {
       payload.zakres_tematu = dashZakresInput.value.trim();
     }
 
-    btn.textContent = "⏳ AI analizuje materiał i tworzy quiz...";
+   btn.textContent = "⏳ AI analizuje materiał i tworzy quiz...";
 
-    const res = await fetch(dashForm.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if (!res.ok) throw new Error("Błąd połączenia z serwerem AI");
+   const parsed = await fetchQuizWithRetry(
+   dashForm.action,
+   payload,
+   (msg) => { btn.textContent = msg; }
+ );
 
-        const rawText = await res.text();
-    if (rawText.trim() === "Accepted") {
-      throw new Error("Make.com zwrócił Accepted zamiast JSON — sprawdź Webhook Response.");
-    }
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error("Brak obiektu JSON w odpowiedzi AI.");
-    }
-    const parsed = JSON.parse(jsonMatch[0]);
-    if (!parsed || !Array.isArray(parsed.pytania) || parsed.pytania.length === 0) {
-      throw new Error("Nieprawidłowa odpowiedź z generatora AI");
-    }
 
 
     await addDoc(collection(db, "quizzes"), {
