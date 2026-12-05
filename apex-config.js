@@ -278,6 +278,16 @@ export async function fetchQuizWithRetry(url, payload, onStatusUpdate = null, ma
         throw new Error("AI zwróciło pustą listę pytań");
       }
 
+  sendGenerationTelemetry({
+  status: "success",
+  attempts: attempt,
+  durationMs: performance.now() - startedAt,
+  tryb: payload?.tryb_wejscia,
+  przedmiot: payload?.przedmiot,
+  liczba_pytan: payload?.liczba_pytan,
+  email: payload?.email
+});
+
       return parsed; // Sukces!
     } catch (err) {
       lastError = err;
