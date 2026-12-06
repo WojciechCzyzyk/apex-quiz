@@ -3,7 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getAuth, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyA__H9ke4ueth-wABd51fFEJCaxk2V3RKQ",
   authDomain: "apex-quiz-app.firebaseapp.com",
   projectId: "apex-quiz-app",
