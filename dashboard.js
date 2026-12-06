@@ -595,7 +595,7 @@ function openTestSheet(quiz) {
     </div>
   `;
   modal.classList.remove("hidden");
-  
+}
 function openAnswerKey(quiz) {
   quiz = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id) ? lastPreparedQuiz : prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
