@@ -1,5 +1,5 @@
 // apex-config.js — Centralna konfiguracja SaaS i silnik kompresji zdjęć (Single Source of Truth)
-
+import { firebaseConfig } from "./firebase-config.js";
 export const APEX_CONFIG = {
   // 1. Limity darmowego planu Start
   FREE_MAX_QUIZZES: 1,         // Ile quizów może zapisać konto darmowe (0 zł)
