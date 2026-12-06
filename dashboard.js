@@ -604,9 +604,8 @@ function openTestSheet(quiz) {
   modal.classList.remove("hidden");
 }
 function openAnswerKey(quiz) {
-  const prepared = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id)
-    ? lastPreparedQuiz
-    : prepareShuffledQuiz(quiz);
+  quiz = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id) ? lastPreparedQuiz : prepareShuffledQuiz(quiz); // <-- DOPISZ TYLKO TĘ LINIJKĘ
+ 
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = prepared.pytania;
 
