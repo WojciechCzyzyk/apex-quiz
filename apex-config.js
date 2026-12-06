@@ -215,8 +215,9 @@ export function parseProInviteName(rawName, fallbackName = "Uczeń") {
 // Cicha telemetria generowania quizów do Firestore REST API (bez blokowania użytkownika)
 async function sendGenerationTelemetry(entry) {
   try {
-    const projectId = APEX_CONFIG.FIREBASE?.projectId;
-    const apiKey = APEX_CONFIG.FIREBASE?.apiKey;
+     const projectId = firebaseConfig?.projectId;
+     const apiKey = firebaseConfig?.apiKey;
+
     if (!projectId || !apiKey) return;
 
     const host = "firestore." + "googleapis.com";
