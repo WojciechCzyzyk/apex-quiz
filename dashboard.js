@@ -460,7 +460,7 @@ function prepareShuffledQuiz(quiz) {
 
 // 4. ODTWARZACZ QUIZU
 function startQuiz(quiz) {
-  activeQuiz = quiz;
+  activeQuiz = prepareShuffledQuiz(quiz);
   currentQIndex = 0;
   score = 0;
 
