@@ -564,7 +564,7 @@ function openCheatsheet(quiz) {
 }
 
 function openTestSheet(quiz) {
-  const prepared = prepareShuffledQuiz(quiz);
+  quiz = prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = prepared.pytania;
 
