@@ -28,6 +28,13 @@ export const APEX_CONFIG = {
     PREFIX: "PRO"     // Dowolne tajne słowo-klucz (bez rozróżniania wielkości liter)
   },
   
+  // Promocja startowa dla pierwszych 100 testerów (30 dni pełnego dostępu za 0 zł)
+  EARLY_ADOPTERS: {
+    ENABLED: true,
+    MAX_USERS: 100,
+    TRIAL_DAYS: 30
+  },
+  
   // 4. Bramka płatności HotPay (BLIK / Przelew online) — Circuit Breaker
   HOTPAY: {
     ENABLED: false, // Zmień na true po akceptacji konta i wklejeniu klucza SEKRET
