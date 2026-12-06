@@ -461,19 +461,26 @@ function prepareShuffledQuiz(quiz) {
 
 
 // 4. ODTWARZACZ QUIZU
-function startQuiz(quiz) {
+function startQuiz(quiz, isRetryMistakes = false) {
+  if (!isRetryMistakes) {
+    baseQuizForRestart = quiz;
+  }
+  wrongQuestions = [];
   activeQuiz = prepareShuffledQuiz(quiz);
   currentQIndex = 0;
   score = 0;
 
   dashboardSection.classList.add("hidden");
   playerSection.classList.remove("hidden");
-  document.getElementById("player-title").textContent = quiz.tytul;
+  document.getElementById("player-title").textContent = isRetryMistakes
+    ? `🎯 Dogrywka (błędne pytania): ${quiz.tytul}`
+    : quiz.tytul;
   document.getElementById("player-question-box").classList.remove("hidden");
   document.getElementById("player-summary").classList.add("hidden");
 
   renderQuestion();
 }
+
 
 function renderQuestion() {
   const qData = activeQuiz.pytania[currentQIndex];
