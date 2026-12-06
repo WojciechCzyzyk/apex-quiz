@@ -170,8 +170,8 @@ async function ensureUserProfile(user) {
       darmowy_quiz_uzyty: false,
       usuniete_quizy_count: 0,
       utworzono: serverTimestamp()
-    
-        // Powiadomienie dla nowego użytkownika o statusie puli 100 kont testowych
+    });
+ // Powiadomienie dla nowego użytkownika o statusie puli 100 kont testowych
     if (ea && ea.ENABLED && !hasProInvite) {
       const infoBanner = document.createElement("div");
       if (trialEndsAtMs) {
@@ -184,8 +184,7 @@ async function ensureUserProfile(user) {
       dashboardSection.insertBefore(infoBanner, dashboardSection.firstChild);
     }
 
-      
-    });
+    
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
   } else {
     const data = snap.data();
