@@ -522,6 +522,7 @@ function handleAnswer(selectedIndex, clickedBtn) {
     feedbackEl.innerHTML = `✅ <strong>Świetnie!</strong> ${qData.wyjasnienie || ""}`;
   } else {
     clickedBtn.classList.add("wrong");
+    wrongQuestions.push(qData); 
     feedbackEl.innerHTML = `💡 <strong>Prawidłowa odpowiedź:</strong> ${qData.opcje[qData.poprawna]}. ${qData.wyjasnienie || ""}`;
   }
 
