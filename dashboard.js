@@ -556,17 +556,10 @@ document.getElementById("btn-restart-quiz").addEventListener("click", () => star
 // 5. MODAL DRUKU PDF A4: ŚCIĄGAWKA / CZYSTY TEST UCZNIA / OSOBNY KLUCZ ODPOWIEDZI
 const modal = document.getElementById("cheatsheet-modal");
 
-function openCheatsheet(quiz) {
-  document.getElementById("modal-cheatsheet-title").textContent = `📄 Ściągawka: ${quiz.tytul}`;
-  document.getElementById("modal-cheatsheet-body").innerHTML =
-    quiz.sciagawka_html || "<p>Brak zapisanej ściągawki dla tego quizu.</p>";
-  modal.classList.remove("hidden");
-}
-
 function openTestSheet(quiz) {
   quiz = prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
-  const pytania = prepared.pytania;
+  const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
 
   const questionsHtml = pytania.map((q, idx) => {
     const optsHtml = (q.opcje || []).map((opt, oIdx) => `
@@ -602,14 +595,9 @@ function openTestSheet(quiz) {
     </div>
   `;
   modal.classList.remove("hidden");
-}
-function openAnswerKey(quiz) {
-  quiz = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id) ? lastPreparedQuiz : prepareShuffledQuiz(quiz); // <-- DOPISZ TYLKO TĘ LINIJKĘ
- 
-  const letters = ["A", "B", "C", "D", "E", "F"];
-  const pytania = prepared.pytania;
-
   
+function openAnswerKey(quiz) {
+  quiz = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id) ? lastPreparedQuiz : prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
 
