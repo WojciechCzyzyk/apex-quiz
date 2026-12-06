@@ -41,6 +41,8 @@ let userQuizzes = [];
 let activeQuiz = null;
 let currentQIndex = 0;
 let score = 0;
+let baseQuizForRestart = null; 
+let wrongQuestions = [];       
 
 function showError(msg) {
   authError.textContent = msg;
