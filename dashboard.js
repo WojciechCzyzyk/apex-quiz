@@ -141,15 +141,32 @@ async function ensureUserProfile(user) {
   };
 
   let currentPlan = "free";
+  let planLabelText = "";
+
   if (!snap.exists()) {
-    currentPlan = hasProInvite ? "pro" : "free";
     freeDeletesUsed = 0;
+    let trialEndsAtMs = null;
+
+    // Sprawdzamy pulę pierwszych 100 darmowych kont testowych na 30 dni
+    const ea = APEX_CONFIG.EARLY_ADOPTERS;
+    if (hasProInvite) {
+      currentPlan = "pro";
+    } else if (ea && ea.ENABLED) {
+      const allUsersSnap = await getDocs(collection(db, "users"));
+      if (allUsersSnap.size < (ea.MAX_USERS || 100)) {
+        currentPlan = "monthly";
+        const days = ea.TRIAL_DAYS || 30;
+        trialEndsAtMs = Date.now() + days * 24 * 60 * 60 * 1000;
+        planLabelText = `🎁 Darmowy Miesiąc Testowy (pozostało ${days} dni)`;
+      }
+    }
 
     await setDoc(userRef, {
       email: user.email,
       imie_ucznia: user.displayName || "",
       avatar: "🦊",
       plan: currentPlan,
+      trialEndsAtMs: trialEndsAtMs,
       darmowy_quiz_uzyty: false,
       usuniete_quizy_count: 0,
       utworzono: serverTimestamp()
@@ -160,8 +177,21 @@ async function ensureUserProfile(user) {
     currentPlan = data.plan || "free";
     freeDeletesUsed = Number(data.usuniete_quizy_count || 0);
 
+    // Weryfikacja, czy darmowy miesiąc testowy jeszcze trwa lub już wygasł
+    if (data.trialEndsAtMs && currentPlan === "monthly") {
+      const msLeft = Number(data.trialEndsAtMs) - Date.now();
+      if (msLeft > 0) {
+        const daysLeft = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+        planLabelText = `🎁 Darmowy Miesiąc Testowy (pozostało ${daysLeft} dni)`;
+      } else {
+        currentPlan = "free";
+        await setDoc(userRef, { plan: "free" }, { merge: true });
+      }
+    }
+
     if (hasProInvite && currentPlan !== "pro") {
       currentPlan = "pro";
+      planLabelText = "";
       await setDoc(userRef, { plan: "pro" }, { merge: true });
     }
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
@@ -175,7 +205,9 @@ async function ensureUserProfile(user) {
   }
 
   currentUserPlan = currentPlan;
-  if (planPill) planPill.textContent = labels[currentPlan] || labels.free;
+  if (planPill) {
+    planPill.textContent = planLabelText || labels[currentPlan] || labels.free;
+  }
   if (upgradeBanner) {
     if (currentPlan === "free") {
       upgradeBanner.classList.remove("hidden");
@@ -184,9 +216,6 @@ async function ensureUserProfile(user) {
     }
   }
 }
-
-
-
 
 async function loadUserQuizzes(uid) {
   const q = query(collection(db, "quizzes"), where("ownerUid", "==", uid));
