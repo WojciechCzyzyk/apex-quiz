@@ -170,6 +170,21 @@ async function ensureUserProfile(user) {
       darmowy_quiz_uzyty: false,
       usuniete_quizy_count: 0,
       utworzono: serverTimestamp()
+    
+        // Powiadomienie dla nowego użytkownika o statusie puli 100 kont testowych
+    if (ea && ea.ENABLED && !hasProInvite) {
+      const infoBanner = document.createElement("div");
+      if (trialEndsAtMs) {
+        infoBanner.style.cssText = "background:rgba(86,211,100,0.15); border:1px solid #56d364; color:#dcfce7; padding:14px 16px; border-radius:10px; margin-bottom:16px; font-size:0.93rem;";
+        infoBanner.innerHTML = `🎉 <strong>Gratulacje! Załapałeś się do puli pierwszych ${ea.MAX_USERS || 100} testerów APEX Quiz!</strong><br>Aktywowaliśmy dla Ciebie <strong>30 dni pełnego dostępu za 0 zł</strong> (nielimitowane quizy, do 10 zdjęć naraz oraz wydruk Testu i Klucza PDF).`;
+      } else {
+        infoBanner.style.cssText = "background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fde68a; padding:14px 16px; border-radius:10px; margin-bottom:16px; font-size:0.93rem;";
+        infoBanner.innerHTML = `ℹ️ <strong>Pula ${ea.MAX_USERS || 100} darmowych kont testowych na 30 dni została już wyczerpana.</strong><br>Twoje konto działa w bezpłatnym planie <strong>Start (1 pełny quiz + PDF za 0 zł)</strong> — możesz go od razu wypróbować!`;
+      }
+      dashboardSection.insertBefore(infoBanner, dashboardSection.firstChild);
+    }
+
+      
     });
     if (hasProInvite) localStorage.removeItem("apex_unlock_pro");
   } else {
