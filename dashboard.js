@@ -551,7 +551,31 @@ function showSummary() {
   document.getElementById("summary-comment").textContent =
     pct >= 80
       ? "Rewelacyjny wynik! Jesteś gotowy na sprawdzian na 5 lub 6! 🚀"
-      : "Dobra rozgrzewka! Zajrzyj do ściągawki PDF i spróbuj jeszcze raz.";
+      : "Dobra rozgrzewka! Popraw błędne pytania albo zajrzyj do ściągawki PDF.";
+
+  // Dynamiczny przycisk „Popraw swoje błędy”
+  const restartBtn = document.getElementById("btn-restart-quiz");
+  let retryBtn = document.getElementById("btn-retry-mistakes");
+  if (!retryBtn && restartBtn && restartBtn.parentNode) {
+    retryBtn = document.createElement("button");
+    retryBtn.id = "btn-retry-mistakes";
+    retryBtn.type = "button";
+    retryBtn.className = "btn-primary";
+    retryBtn.style.marginRight = "8px";
+    restartBtn.parentNode.insertBefore(retryBtn, restartBtn);
+  }
+
+  if (retryBtn) {
+    if (wrongQuestions.length > 0) {
+      retryBtn.textContent = `🎯 Popraw swoje błędy (${wrongQuestions.length})`;
+      retryBtn.classList.remove("hidden");
+      retryBtn.onclick = () => {
+        startQuiz({ ...baseQuizForRestart, pytania: [...wrongQuestions] }, true);
+      };
+    } else {
+      retryBtn.classList.add("hidden");
+    }
+  }
 }
 
 function backToDashboard() {
@@ -559,9 +583,10 @@ function backToDashboard() {
   dashboardSection.classList.remove("hidden");
 }
 
+
 document.getElementById("btn-back-to-grid").addEventListener("click", backToDashboard);
 document.getElementById("btn-summary-back").addEventListener("click", backToDashboard);
-document.getElementById("btn-restart-quiz").addEventListener("click", () => startQuiz(activeQuiz));
+document.getElementById("btn-restart-quiz").addEventListener("click", () => startQuiz(baseQuizForRestart || activeQuiz));
 
 // 5. MODAL DRUKU PDF A4: ŚCIĄGAWKA / CZYSTY TEST UCZNIA / OSOBNY KLUCZ ODPOWIEDZI
 const modal = document.getElementById("cheatsheet-modal");
