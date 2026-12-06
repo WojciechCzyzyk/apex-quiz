@@ -564,8 +564,9 @@ function openCheatsheet(quiz) {
 }
 
 function openTestSheet(quiz) {
+  const prepared = prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
-  const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
+  const pytania = prepared.pytania;
 
   const questionsHtml = pytania.map((q, idx) => {
     const optsHtml = (q.opcje || []).map((opt, oIdx) => `
