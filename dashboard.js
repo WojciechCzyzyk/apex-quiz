@@ -809,8 +809,35 @@ function openAnswerKey(quiz) {
 
 
 document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
-document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
+//document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
 
+document.getElementById("btn-print-cheatsheet").addEventListener("click", () => {
+  const paperContent = document.getElementById("modal-cheatsheet-body").innerHTML;
+  const printFrame = document.createElement("iframe");
+  printFrame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0;";
+  document.body.appendChild(printFrame);
+
+  const doc = printFrame.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Wydruk A4 — APEX Quiz</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm 14mm; }
+    body { margin: 0; padding: 0; background: #ffffff; color: #111827; font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.5; }
+    .no-print { display: none !important; }
+  </style>
+</head>
+<body>${paperContent}</body>
+</html>`);
+  doc.close();
+
+  printFrame.contentWindow.focus();
+  printFrame.contentWindow.print();
+  setTimeout(() => printFrame.remove(), 1000);
+});
 
 // 6. AUTO-PRZEJĘCIE TYMCZASOWEGO QUIZU Z KONTROLĄ LIMITU (1. quiz za 0 zł w planie free)
 async function claimPendingTempQuiz(uid) {
