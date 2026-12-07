@@ -249,20 +249,14 @@
     </section>
   </main>
 
-  <script type="module">
+    <script type="module">
     import { auth, db } from "./firebase-config.js";
-    import { onAuthStateChanged } from "https://gstatic.com";
-    import {
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      collection,
-      onSnapshot
-    } from "https://gstatic.com";
+    const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
+    const { onAuthStateChanged } = await import(fbBase + "firebase-auth.js");
+    const { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } = await import(fbBase + "firebase-firestore.js");
 
     const SHAPES = ["▲", "◆", "●", "■"];
+
     const loaderSec = document.getElementById("host-loader");
     const lobbySec = document.getElementById("host-lobby");
     const stageSec = document.getElementById("host-stage");
