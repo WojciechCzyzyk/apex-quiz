@@ -465,13 +465,21 @@
     margin: 0 !important;
     padding: 0 !important;
     height: auto !important;
+    overflow: visible !important;
   }
   body * {
     visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
   }
   #cheatsheet-modal,
   #cheatsheet-modal * {
     visibility: visible !important;
+    height: auto !important;
+    overflow: visible !important;
   }
   #cheatsheet-modal {
     display: block !important;
@@ -481,8 +489,6 @@
     right: 0 !important;
     width: 100% !important;
     background: #ffffff !important;
-    padding: 0 !important;
-    margin: 0 !important;
   }
   .modal-window {
     display: block !important;
@@ -491,10 +497,7 @@
     box-shadow: none !important;
     background: #ffffff !important;
     max-width: 100% !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    width: 100% !important;
   }
   .cheatsheet-paper {
     padding: 0 !important;
@@ -504,6 +507,7 @@
     display: none !important;
   }
 }
+
 
 
 /* Odznaka Konto PRO */
