@@ -444,35 +444,29 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
 // Pomocnicza funkcja tasująca odpowiedzi (Fisher-Yates) bez nadpisywania oryginału w bazie
 let lastPreparedQuiz = null;
 
-function prepareShuffledQuiz(quiz) {
-  const cloned = {
-    ...quiz,
-    pytania: (Array.isArray(quiz.pytania) ? quiz.pytania : []).map((q) => {
-      const rawOpts = Array.isArray(q.opcje) ? q.opcje : [];
-      const correctIdx = Number(q.poprawna) || 0;
+// Pomocnicza funkcja tasująca tablicę pytań (Fisher-Yates) — używana tylko przy tworzeniu quizu lub na przycisk
+function shuffleQuizQuestions(pytaniaList) {
+  return (Array.isArray(pytaniaList) ? pytaniaList : []).map((q) => {
+    const rawOpts = Array.isArray(q.opcje) ? q.opcje : [];
+    const correctIdx = Number(q.poprawna) || 0;
 
-      // Tworzymy pary { tekst (bez ewentualnego starego "A) "), czyPoprawna }
-      const tagged = rawOpts.map((opt, idx) => ({
-        text: String(opt).replace(/^[A-Fa-f][).]\s*/, "").trim(),
-        isCorrect: idx === correctIdx
-      }));
+    const tagged = rawOpts.map((opt, idx) => ({
+      text: String(opt).replace(/^[A-Fa-f][).]\s*/, "").trim(),
+      isCorrect: idx === correctIdx
+    }));
 
-      // Algorytm Fisher-Yates
-      for (let i = tagged.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
-      }
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+    }
 
-      const newCorrectIdx = tagged.findIndex((item) => item.isCorrect);
-      return {
-        ...q,
-        opcje: tagged.map((item) => item.text),
-        poprawna: newCorrectIdx >= 0 ? newCorrectIdx : 0
-      };
-    })
-  };
-  lastPreparedQuiz = cloned;
-  return cloned;
+    const newCorrectIdx = tagged.findIndex((item) => item.isCorrect);
+    return {
+      ...q,
+      opcje: tagged.map((item) => item.text),
+      poprawna: newCorrectIdx >= 0 ? newCorrectIdx : 0
+    };
+  });
 }
 
 
