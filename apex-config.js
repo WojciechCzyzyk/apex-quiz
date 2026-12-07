@@ -108,12 +108,14 @@ export async function compressImagesBatch(fileList, isPro = false) {
     });
   }
 
+  const maxBatchMB = isPro ? (APEX_CONFIG.PRO_MAX_BATCH_MB || 4.5) : APEX_CONFIG.MAX_TOTAL_BATCH_MB;
   const totalMB = +(totalBytes / (1024 * 1024)).toFixed(2);
-  if (totalMB > APEX_CONFIG.MAX_TOTAL_BATCH_MB) {
+  if (totalMB > maxBatchMB) {
     throw new Error(
-      `Łączna waga paczki wynosi ${totalMB} MB (maksymalny limit to ${APEX_CONFIG.MAX_TOTAL_BATCH_MB} MB). Zmniejsz liczbę zdjęć.`
+      `Łączna waga paczki wynosi ${totalMB} MB (maksymalny limit w Twoim pakiecie to ${maxBatchMB} MB). Zmniejsz liczbę zdjęć.`
     );
   }
+
 
   return { images: results, totalMB };
 }
