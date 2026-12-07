@@ -456,24 +456,42 @@
 
 /* STYL WYDRUKU A4 */
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
   }
-  #cheatsheet-modal,
-  #cheatsheet-modal * {
-    visibility: visible;
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
+  body > *:not(#cheatsheet-modal) {
+    display: none !important;
   }
   #cheatsheet-modal {
-    position: absolute;
-    inset: 0;
-    background: #ffffff;
-    padding: 0;
+    display: block !important;
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
   .modal-window {
-    border: none;
-    max-height: none;
-    overflow: visible;
-    padding: 0;
+    display: block !important;
+    position: static !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .cheatsheet-paper {
+    padding: 0 !important;
+    border-radius: 0 !important;
   }
   .no-print {
     display: none !important;
