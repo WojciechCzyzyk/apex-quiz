@@ -279,6 +279,7 @@ function renderQuizzesGrid() {
         <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
         <button class="btn-secondary btn-key-pdf" type="button">🔑 Klucz PDF</button>
         <button class="btn-secondary btn-shuffle" type="button" title="Zmienia układ A/B/C/D i aktualizuje klucz">🔀 Przetasuj odpowiedzi i klucze</button>
+        <button class="btn-secondary btn-variant" type="button" title="Generuje nowy zestaw pytań do tego samego tematu">🔄 Wersja v2</button>
         ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
     `;
@@ -303,6 +304,11 @@ function renderQuizzesGrid() {
         alert("Nie udało się przetasować odpowiedzi: " + err.message);
       }
     });
+
+    const variantBtn = tile.querySelector(".btn-variant");
+    if (variantBtn) {
+      variantBtn.addEventListener("click", () => generateAlternativeVariant(quiz, variantBtn));
+    }
 
     const delBtn = tile.querySelector(".btn-del");
     if (delBtn) {
@@ -336,6 +342,7 @@ function renderQuizzesGrid() {
     quizzesGrid.appendChild(tile);
   });
 }
+
 
  
 // 8. OBSŁUGA PRZYCISKÓW ZAKUPU PAKIETÓW (HOTPAY)
