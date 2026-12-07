@@ -8,7 +8,7 @@ export const APEX_CONFIG = {
   // 2. Limity skanowania zdjęć podręcznika (Ścieżka B)
   FREE_MAX_PHOTOS: 2,          // Maks. liczba zdjęć w wersji darmowej i dla gościa
   PRO_MAX_PHOTOS: 10,          // Maks. liczba zdjęć w planach płatnych / PRO
-  MAX_SINGLE_FILE_KB: 500,     // Maks. waga pojedynczego zdjęcia po kompresji (KB)
+  MAX_SINGLE_FILE_KB: 400,     // Maks. waga pojedynczego zdjęcia po kompresji (KB)
   MAX_TOTAL_BATCH_MB: 2,       // Maks. łączna waga paczki w wersji darmowej (MB)
   PRO_MAX_BATCH_MB: 5,       // <-- DOPISZ TĘ LINIJKĘ (maks. waga paczki dla PRO/płatnych w MB)
   TARGET_WIDTH_PX: 1024,       // Szerokość skalowania w przeglądarce (czytelny druk)
