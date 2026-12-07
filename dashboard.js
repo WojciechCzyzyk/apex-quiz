@@ -602,7 +602,6 @@ document.getElementById("btn-restart-quiz").addEventListener("click", () => star
 const modal = document.getElementById("cheatsheet-modal");
 
 function openTestSheet(quiz) {
-  quiz = prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
 
@@ -625,6 +624,9 @@ function openTestSheet(quiz) {
   document.getElementById("modal-cheatsheet-title").textContent = `📝 Arkusz testu (dla ucznia): ${quiz.tytul}`;
   document.getElementById("modal-cheatsheet-body").innerHTML = `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111827;">
+      <div class="no-print" style="background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 12px;">
+        💡 <strong>Wskazówka:</strong> Ten arkusz odpowiada aktualnemu Kluczowi PDF w Twoim pulpicie. Jeśli planujesz później użyć przycisku <em>„Przetasuj odpowiedzi i klucze”</em>, wygeneruj najpierw pasujący Klucz PDF do tego wydruku.
+      </div>
       <div style="border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; font-size: 0.88rem; color: #374151; margin-bottom: 8px;">
           <span><strong>Imię i nazwisko:</strong> ......................................................</span>
@@ -641,8 +643,8 @@ function openTestSheet(quiz) {
   `;
   modal.classList.remove("hidden");
 }
+
 function openAnswerKey(quiz) {
-  quiz = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id) ? lastPreparedQuiz : prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
 
@@ -669,6 +671,7 @@ function openAnswerKey(quiz) {
   `;
   modal.classList.remove("hidden");
 }
+
 
 document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
 document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
