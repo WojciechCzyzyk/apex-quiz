@@ -707,7 +707,7 @@ async function claimPendingTempQuiz(uid) {
       klasa: tempQuiz.klasa || "4-6",
       opis: tempQuiz.opis || "",
       createdAtMs: Date.now(),
-      pytania: tempQuiz.pytania,
+      pytania: shuffleQuizQuestions(tempQuiz.pytania),
       sciagawka_html: tempQuiz.sciagawka_html || ""
     });
   } catch (err) {
