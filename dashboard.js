@@ -343,6 +343,94 @@ function renderQuizzesGrid() {
   });
 }
 
+// GENERATOR ALTERNATYWNEGO ZESTAWU PYTAŃ (WERSJA v2 / v3) DO ISTNIEJĄCEGO QUIZU // <-- DOPISZ OD TEGO MIEJSCA
+async function generateAlternativeVariant(quiz, btnEl) {
+  if (!currentUser) return;
+
+  if (currentUserPlan === "free") {
+    alert("🔒 Generowanie alternatywnych zestawów pytań (Wersja v2 / Grupa B) jest dostępne w pakietach bez limitu (Miesięczny 9,90 zł, Rok Szkolny 49,90 zł lub Konto PRO).");
+    return;
+  }
+
+  const userHint = prompt(
+    `🔄 Generowanie nowego, alternatywnego zestawu pytań do testu:\n„${quiz.tytul}”\n\nWpisz opcjonalną wskazówkę dla AI (np. „użyj innych liczb w zadaniach”, „trudniejsze pytania i zaprzeczenia”, „inne przykłady z tego działu”) lub kliknij OK, aby AI samo przygotowało nowy wariant:`,
+    ""
+  );
+  if (userHint === null) return; // Użytkownik kliknął Anuluj
+
+  const origText = btnEl.textContent;
+  btnEl.disabled = true;
+  btnEl.textContent = "⏳ Tworzę nowy wariant...";
+
+  try {
+    const cleanBaseTitle = String(quiz.tytul || "Quiz").replace(/\s*\(v\d+\)\s*$/i, "").trim();
+    const existingVersions = userQuizzes.filter((q) =>
+      String(q.tytul || "").startsWith(cleanBaseTitle)
+    ).length;
+    const nextVersion = Math.max(2, existingVersions + 1);
+
+    const oldQuestionsList = (Array.isArray(quiz.pytania) ? quiz.pytania : [])
+      .map((q, i) => `${i + 1}. ${q.pytanie}`)
+      .join("\n");
+
+    const plainNotes = String(quiz.sciagawka_html || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 1800);
+
+    const hintInstruction = userHint.trim()
+      ? `DODATKOWA WSKAZÓWKA UŻYTKOWNIKA: ${userHint.trim()}.`
+      : "Ułóż inne przykłady, inne liczby, inne sformułowania lub pytania odwrócone/zaprzeczone z tego samego zakresu.";
+
+    const combinedScope = [
+      `ZADANIE SPECJALNE — ALTERNATYWNY ZESTAW PYtań (WARIANT ${nextVersion} / GRUPA B) DO TEMATU: "${cleanBaseTitle}".`,
+      hintInstruction,
+      plainNotes ? `MATERIAŁ ŹRÓDŁOWY (ŚCIĄGAWKA): ${plainNotes}` : "",
+      oldQuestionsList ? `ZAKAZ POWTARZANIA — PONIŻSZE PYTANIA JUŻ BYŁY W WERSJI 1 (NIE POWIELAJ ICH 1:1):\n${oldQuestionsList}` : ""
+    ].filter(Boolean).join("\n\n");
+
+    const countLabel = Array.isArray(quiz.pytania) && quiz.pytania.length > 0
+      ? `${quiz.pytania.length} pytań`
+      : "Auto (AI dobierze pod materiał)";
+
+    const payload = {
+      projekt: "APEX_Quiz_Kreator",
+      tryb_wejscia: "Wariant alternatywny v2",
+      imie_dziecka: document.getElementById("topbar-username")?.textContent.trim() || "Ucznia",
+      klasa: quiz.klasa || "Szkoła podstawowa (klasy 4–8)",
+      przedmiot: quiz.przedmiot || "Przedmiot",
+      liczba_pytan: countLabel,
+      pakiet: currentUserPlan,
+      email: currentUser.email,
+      zakres_tematu: combinedScope
+    };
+
+    const parsed = await fetchQuizWithRetry(
+      dashForm.action,
+      payload,
+      (msg) => { btnEl.textContent = msg; }
+    );
+
+    await addDoc(collection(db, "quizzes"), {
+      ownerUid: currentUser.uid,
+      tytul: `${cleanBaseTitle} (v${nextVersion})`,
+      przedmiot: parsed.przedmiot || quiz.przedmiot || "Ogólny",
+      klasa: parsed.klasa || quiz.klasa || "4-6",
+      opis: parsed.opis || quiz.opis || "",
+      createdAtMs: Date.now(),
+      pytania: shuffleQuizQuestions(parsed.pytania),
+      sciagawka_html: parsed.sciagawka_html || quiz.sciagawka_html || ""
+    });
+
+    await loadUserQuizzes(currentUser.uid);
+    alert(`✅ Gotowe! Utworzono nowy zestaw pytań: „${cleanBaseTitle} (v${nextVersion})”.`);
+  } catch (err) {
+    alert("❌ Nie udało się wygenerować alternatywnego zestawu: " + err.message);
+  } finally {
+    btnEl.disabled = false;
+    btnEl.textContent = origText;
+  }
 
  
 // 8. OBSŁUGA PRZYCISKÓW ZAKUPU PAKIETÓW (HOTPAY)
