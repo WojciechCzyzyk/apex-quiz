@@ -233,18 +233,126 @@ async function ensureUserProfile(user) {
   }
 }
 
-async function loadUserQuizzes(uid) {
-  const q = query(collection(db, "quizzes"), where("ownerUid", "==", uid));
-  const snapshot = await getDocs(q);
-  userQuizzes = [];
+function renderQuizzesGrid() {
+  quizzesCountEl.textContent = userQuizzes.length;
+  quizzesGrid.innerHTML = "";
 
-   snapshot.forEach((docSnap) => {
-    userQuizzes.push({ id: docSnap.id, ...docSnap.data() });
+  if (userQuizzes.length === 0) {
+    emptyState.classList.remove("hidden");
+    return;
+  }
+  emptyState.classList.add("hidden");
+
+  userQuizzes.forEach((quiz) => {
+    const tile = document.createElement("article");
+    tile.className = "quiz-tile";
+    const count = Array.isArray(quiz.pytania) ? quiz.pytania.length : 0;
+
+    const remainingDeletes = Math.max(0, FREE_DELETE_LIMIT - freeDeletesUsed);
+    const canDelete = currentUserPlan !== "free" || remainingDeletes > 0;
+
+    tile.innerHTML = `
+      <div>
+        <div class="quiz-meta">
+          <span>📘 ${quiz.przedmiot || "Ogólny"} • Klasa ${quiz.klasa || "4-6"}</span>
+          <span>${count} pytań</span>
+        </div>
+        <h4>${quiz.tytul}</h4>
+        <p class="muted-text">${quiz.opis || "Interaktywny trener przed sprawdzianem + ściągawka A4."}</p>
+      </div>
+      <div class="quiz-tile-actions">
+        <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
+        <button class="btn-primary btn-live-host" type="button" style="background: #2563eb; border-color: #3b82f6;" title="Otwórz turniej klasowy na żywo (PIN + QR)">🎮 Gra na żywo</button>
+        <button class="btn-secondary btn-share" type="button" title="Skopiuj link do wysłania kolegom z klasy">📤 Udostępnij</button>
+        <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
+        <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
+        <button class="btn-secondary btn-key-pdf" type="button">🔑 Klucz PDF</button>
+        <button class="btn-secondary btn-shuffle" type="button" title="Zmienia układ A/B/C/D i aktualizuje klucz">🔀 Przetasuj odpowiedzi i klucze</button>
+        <button class="btn-secondary btn-variant" type="button" title="Generuje nowy zestaw pytań do tego samego tematu">🔄 Kolejna wersja</button>
+        ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
+      </div>
+    `;
+
+    tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
+    tile.querySelector(".btn-live-host").addEventListener("click", () => {
+      window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
+    });
+    tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
+    tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
+    tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
+
+    tile.querySelector(".btn-share").addEventListener("click", async () => {
+      const shareUrl = new URL(`quiz.html?id=${encodeURIComponent(quiz.id)}`, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert(`✅ Link do quizu został skopiowany do schowka!\n\nMożesz go teraz wkleić kolegom z klasy (Messenger, WhatsApp, Discord):\n${shareUrl}`);
+      } catch (_) {
+        prompt("Skopiuj poniższy link i wyślij kolegom z klasy:", shareUrl);
+      }
+
+      if (navigator.share) {
+        navigator.share({
+          title: quiz.tytul,
+          text: `Sprawdź swój wynik w quizie: ${quiz.tytul}`,
+          url: shareUrl
+        }).catch(() => {});
+      }
+    });
+
+    tile.querySelector(".btn-shuffle").addEventListener("click", async () => {
+      const ok = confirm(
+        `Czy przetasować kolejność odpowiedzi (A/B/C/D) w quizie „${quiz.tytul}”?\n\n⚠️ UWAGA: Spowoduje to utworzenie nowego układu odpowiedzi dla gry oraz wydruków Test PDF i Klucz PDF.\nJeśli wydrukowałeś już wcześniej sam Test PDF, wygeneruj najpierw do niego stary Klucz PDF!`
+      );
+      if (!ok) return;
+
+      try {
+        const shuffled = shuffleQuizQuestions(quiz.pytania);
+        await setDoc(doc(db, "quizzes", quiz.id), { pytania: shuffled }, { merge: true });
+        await loadUserQuizzes(currentUser.uid);
+        alert("✅ Gotowe! Kolejność odpowiedzi i dopasowany Klucz PDF zostały zaktualizowane.");
+      } catch (err) {
+        alert("Nie udało się przetasować odpowiedzi: " + err.message);
+      }
+    });
+
+    const variantBtn = tile.querySelector(".btn-variant");
+    if (variantBtn) {
+      variantBtn.addEventListener("click", () => generateAlternativeVariant(quiz, variantBtn));
+    }
+
+    const delBtn = tile.querySelector(".btn-del");
+    if (delBtn) {
+      delBtn.addEventListener("click", async () => {
+        const promptMsg =
+          currentUserPlan === "free"
+            ? `Czy na pewno usunąć quiz „${quiz.tytul}”?\n\nℹ️ Plan Start (Darmowy): po tym usunięciu zostanie Ci ${remainingDeletes - 1} z ${FREE_DELETE_LIMIT} darmowych usunięć.`
+            : `Czy na pewno usunąć quiz „${quiz.tytul}”?`;
+
+        if (!confirm(promptMsg)) return;
+
+        try {
+          await deleteDoc(doc(db, "quizzes", quiz.id));
+
+          if (currentUserPlan === "free") {
+            freeDeletesUsed += 1;
+            await setDoc(
+              doc(db, "users", currentUser.uid),
+              { usuniete_quizy_count: freeDeletesUsed },
+              { merge: true }
+            );
+          }
+
+          await loadUserQuizzes(currentUser.uid);
+        } catch (err) {
+          alert("Nie udało się usunąć quizu: " + err.message);
+        }
+      });
+    }
+
+    quizzesGrid.appendChild(tile);
   });
-
-  userQuizzes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-  renderQuizzesGrid();
 }
+
 //------------------------renderQuizzesGrid-------------------------------------------------
 function renderQuizzesGrid() {
   quizzesCountEl.textContent = userQuizzes.length;
