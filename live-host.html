@@ -469,7 +469,7 @@
       const correctIdx = Number(q.poprawna) || 0;
       const players = Object.values(playersMap);
 
-      const counts =;
+      const counts = new Array(10).fill(0);
       players.forEach((p) => {
         if (Number(p.answeredQIndex) === currentQIdx && typeof p.lastAnswerIdx === "number") {
           counts[p.lastAnswerIdx] = (counts[p.lastAnswerIdx] || 0) + 1;
