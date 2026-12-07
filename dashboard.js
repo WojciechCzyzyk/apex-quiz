@@ -431,7 +431,7 @@ async function generateAlternativeVariant(quiz, btnEl) {
     btnEl.disabled = false;
     btnEl.textContent = origText;
   }
-
+}
  
 // 8. OBSŁUGA PRZYCISKÓW ZAKUPU PAKIETÓW (HOTPAY)
 document.querySelectorAll(".btn-buy-plan").forEach((btn) => {
