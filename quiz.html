@@ -9,13 +9,21 @@
   <link rel="stylesheet" href="dashboard.css">
 
   <!-- Google Analytics 4 (APEX Quiz) --> <!-- <-- DOPISZ OD TEGO MIEJSCA -->
-  <script async src="https://googletagmanager.com"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-8ZZ8DQK28Y');
-  </script> <!-- <-- DO TEGO MIEJSCA -->
+    (function() {
+      var gaId = "G-8ZZ8DQK28Y";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www." + "googletagmanager.com" + "/gtag/js?id=" + gaId;
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    })();
+  </script>
+
 </head>
 <body>
 
