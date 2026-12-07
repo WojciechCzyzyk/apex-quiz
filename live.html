@@ -123,19 +123,13 @@
       <a href="index.html" class="btn-primary btn-full">✨ Stwórz własny quiz za 0 zł →</a>
     </section>
   </main>
-  <script type="module">
+    <script type="module">
     import { db } from "./firebase-config.js";
-    import {
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      collection,
-      getDocs,
-      onSnapshot
-    } from "https://gstatic.com";
+    const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
+    const { doc, getDoc, setDoc, updateDoc, collection, getDocs, onSnapshot } = await import(fbBase + "firebase-firestore.js");
 
     const SHAPES = ["▲", "◆", "●", "■"];
+
     const joinCard = document.getElementById("join-card");
     const waitCard = document.getElementById("wait-card");
     const ctrlCard = document.getElementById("controller-card");
