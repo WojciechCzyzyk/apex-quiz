@@ -128,26 +128,45 @@ function resizeSingleImage(file) {
       const img = new Image();
       img.onerror = () => reject(new Error("Uszkodzony plik obrazu."));
       img.onload = () => {
-        const scale = Math.min(1, APEX_CONFIG.TARGET_WIDTH_PX / img.width);
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
+        const maxBytes = (APEX_CONFIG.MAX_SINGLE_FILE_KB || 500) * 1024;
+        const steps = [
+          { width: APEX_CONFIG.TARGET_WIDTH_PX || 1024, quality: APEX_CONFIG.JPEG_QUALITY || 0.78 },
+          { width: APEX_CONFIG.TARGET_WIDTH_PX || 1024, quality: 0.65 },
+          { width: 880, quality: 0.62 },
+          { width: 780, quality: 0.55 }
+        ];
 
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
+        let bestResult = null;
 
-        const dataUrl = canvas.toDataURL("image/jpeg", APEX_CONFIG.JPEG_QUALITY);
-        const base64 = dataUrl.split(",")[1];
-        const bytes = Math.round((base64.length * 3) / 4);
-        resolve({ base64, bytes });
+        for (const step of steps) {
+          const scale = Math.min(1, step.width / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", step.quality);
+          const base64 = dataUrl.split(",")[1];
+          const bytes = Math.round((base64.length * 3) / 4);
+          bestResult = { base64, bytes };
+
+          if (bytes <= maxBytes) {
+            break; // Udało się zmieścić w limicie!
+          }
+        }
+
+        resolve(bestResult);
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   });
 }
+
 // Wysyłka bezpiecznego formularza płatności do HotPay (BLIK / Przelewy)
 export function submitHotPayCheckout(planKey, user) {
   const cfg = APEX_CONFIG.HOTPAY;
