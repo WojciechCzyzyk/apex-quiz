@@ -722,6 +722,20 @@ document.getElementById("btn-restart-quiz").addEventListener("click", () => star
 // 5. MODAL DRUKU PDF A4: ŚCIĄGAWKA / CZYSTY TEST UCZNIA / OSOBNY KLUCZ ODPOWIEDZI
 const modal = document.getElementById("cheatsheet-modal");
 
+function openCheatsheet(quiz) { // <-- DOPISZ OD TEGO MIEJSCA
+  document.getElementById("modal-cheatsheet-title").textContent = `📄 Ściągawka przed sprawdzianem: ${quiz.tytul}`;
+  document.getElementById("modal-cheatsheet-body").innerHTML = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111827;">
+      <div style="border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 14px;">
+        <h2 style="margin: 0; font-size: 1.2rem; color: #111827;">📄 Ściągawka: ${quiz.tytul}</h2>
+        <div style="font-size: 0.85rem; color: #4b5563; margin-top: 3px;">Przedmiot: ${quiz.przedmiot || "Ogólny"} • Klasa: ${quiz.klasa || "4-6"}</div>
+      </div>
+      ${quiz.sciagawka_html || "<p>Brak wygenerowanej ściągawki dla tego quizu.</p>"}
+    </div>
+  `;
+  modal.classList.remove("hidden");
+} 
+
 function openTestSheet(quiz) {
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
