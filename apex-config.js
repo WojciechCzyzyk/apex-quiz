@@ -9,9 +9,10 @@ export const APEX_CONFIG = {
   FREE_MAX_PHOTOS: 2,          // Maks. liczba zdjęć w wersji darmowej i dla gościa
   PRO_MAX_PHOTOS: 10,          // Maks. liczba zdjęć w planach płatnych / PRO
   MAX_SINGLE_FILE_KB: 400,     // Maks. waga pojedynczego zdjęcia po kompresji (KB)
-  MAX_TOTAL_BATCH_MB: 2,       // Maks. łączna waga całej paczki zdjęć (MB)
+  MAX_TOTAL_BATCH_MB: 2,       // Maks. łączna waga paczki w wersji darmowej (MB)
+  PRO_MAX_BATCH_MB: 4.5,       // <-- DOPISZ TĘ LINIJKĘ (maks. waga paczki dla PRO/płatnych w MB)
   TARGET_WIDTH_PX: 1024,       // Szerokość skalowania w przeglądarce (czytelny druk)
-  JPEG_QUALITY: 0.78,          // Jakość kompresji JPEG (0.1 - 1.0)
+
 
   // 3. Cennik (gotowy do podpięcia pod dynamiczne etykiety w przyszłości)
   PRICING: {
