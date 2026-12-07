@@ -844,7 +844,7 @@ dashForm.addEventListener("submit", async (e) => {
       klasa: parsed.klasa || klasa,
       opis: parsed.opis || "",
       createdAtMs: Date.now(),
-      pytania: parsed.pytania,
+      pytania: shuffleQuizQuestions(parsed.pytania),
       sciagawka_html: parsed.sciagawka_html || ""
     });
 
