@@ -869,14 +869,16 @@ document.querySelectorAll(".dash-tab-btn").forEach((btn) => {
     const mode = btn.getAttribute("data-mode");
     const isPro = currentUserPlan !== "free";
     const maxPhotos = isPro ? APEX_CONFIG.PRO_MAX_PHOTOS : APEX_CONFIG.FREE_MAX_PHOTOS;
+    const maxBatchMB = isPro ? (APEX_CONFIG.PRO_MAX_BATCH_MB || 4.5) : APEX_CONFIG.MAX_TOTAL_BATCH_MB; // <-- DOPISZ TĘ LINIJKĘ
 
     if (mode === "zdjecia") {
       dashPanelOpis.classList.add("hidden");
       dashPanelZdjecia.classList.remove("hidden");
       dashTrybInput.value = "Ze zdjęć podręcznika";
       dashZakresInput.removeAttribute("required");
-      dashZdjeciaLabel.textContent = `Wybierz zdjęcia stron z podręcznika (maks. ${maxPhotos} str., paczka do ${APEX_CONFIG.MAX_TOTAL_BATCH_MB} MB) *`;
+      dashZdjeciaLabel.textContent = `Wybierz zdjęcia stron z podręcznika (maks. ${maxPhotos} str., paczka do ${maxBatchMB} MB) *`; // <-- ZAMIEŃ MAX_TOTAL_BATCH_MB NA maxBatchMB
     } else {
+
       dashPanelOpis.classList.remove("hidden");
       dashPanelZdjecia.classList.add("hidden");
       dashTrybInput.value = "Z opisu tematu";
