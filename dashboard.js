@@ -246,8 +246,7 @@ async function loadUserQuizzes(uid) {
   renderQuizzesGrid();
 }
 //------------------------renderQuizzesGrid-------------------------------------------------
-
- function renderQuizzesGrid() {
+function renderQuizzesGrid() {
   quizzesCountEl.textContent = userQuizzes.length;
   quizzesGrid.innerHTML = "";
 
@@ -279,9 +278,9 @@ async function loadUserQuizzes(uid) {
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
         <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
         <button class="btn-secondary btn-key-pdf" type="button">🔑 Klucz PDF</button>
+        <button class="btn-secondary btn-shuffle" type="button" title="Zmienia układ A/B/C/D i aktualizuje klucz">🔀 Przetasuj odpowiedzi i klucze</button>
         ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
-
     `;
 
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
@@ -289,6 +288,21 @@ async function loadUserQuizzes(uid) {
     tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
     tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
 
+    tile.querySelector(".btn-shuffle").addEventListener("click", async () => {
+      const ok = confirm(
+        `Czy przetasować kolejność odpowiedzi (A/B/C/D) w quizie „${quiz.tytul}”?\n\n⚠️ UWAGA: Spowoduje to utworzenie nowego układu odpowiedzi dla gry oraz wydruków Test PDF i Klucz PDF.\nJeśli wydrukowałeś już wcześniej sam Test PDF, wygeneruj najpierw do niego stary Klucz PDF!`
+      );
+      if (!ok) return;
+
+      try {
+        const shuffled = shuffleQuizQuestions(quiz.pytania);
+        await setDoc(doc(db, "quizzes", quiz.id), { pytania: shuffled }, { merge: true });
+        await loadUserQuizzes(currentUser.uid);
+        alert("✅ Gotowe! Kolejność odpowiedzi i dopasowany Klucz PDF zostały zaktualizowane.");
+      } catch (err) {
+        alert("Nie udało się przetasować odpowiedzi: " + err.message);
+      }
+    });
 
     const delBtn = tile.querySelector(".btn-del");
     if (delBtn) {
@@ -322,6 +336,8 @@ async function loadUserQuizzes(uid) {
     quizzesGrid.appendChild(tile);
   });
 }
+
+ 
 // 8. OBSŁUGA PRZYCISKÓW ZAKUPU PAKIETÓW (HOTPAY)
 document.querySelectorAll(".btn-buy-plan").forEach((btn) => {
   btn.addEventListener("click", () => {
