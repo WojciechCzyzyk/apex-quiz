@@ -275,6 +275,7 @@ function renderQuizzesGrid() {
       </div>
       <div class="quiz-tile-actions">
         <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
+        <button class="btn-secondary btn-share" type="button" title="Skopiuj link do wysłania kolegom z klasy">📤 Udostępnij</button>
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
         <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
         <button class="btn-secondary btn-key-pdf" type="button">🔑 Klucz PDF</button>
@@ -288,6 +289,24 @@ function renderQuizzesGrid() {
     tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
     tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
     tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
+
+    tile.querySelector(".btn-share").addEventListener("click", async () => {
+      const shareUrl = new URL(`quiz.html?id=${encodeURIComponent(quiz.id)}`, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert(`✅ Link do quizu został skopiowany do schowka!\n\nMożesz go teraz wkleić kolegom z klasy (Messenger, WhatsApp, Discord):\n${shareUrl}`);
+      } catch (_) {
+        prompt("Skopiuj poniższy link i wyślij kolegom z klasy:", shareUrl);
+      }
+
+      if (navigator.share) {
+        navigator.share({
+          title: quiz.tytul,
+          text: `Sprawdź swój wynik w quizie: ${quiz.tytul}`,
+          url: shareUrl
+        }).catch(() => {});
+      }
+    });
 
     tile.querySelector(".btn-shuffle").addEventListener("click", async () => {
       const ok = confirm(
@@ -342,6 +361,7 @@ function renderQuizzesGrid() {
     quizzesGrid.appendChild(tile);
   });
 }
+
 
 // GENERATOR ALTERNATYWNEGO ZESTAWU PYTAŃ (WERSJA v2 / v3) DO ISTNIEJĄCEGO QUIZU // <-- DOPISZ OD TEGO MIEJSCA
 async function generateAlternativeVariant(quiz, btnEl) {
