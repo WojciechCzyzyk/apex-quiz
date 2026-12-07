@@ -476,7 +476,7 @@ function startQuiz(quiz, isRetryMistakes = false) {
     baseQuizForRestart = quiz;
   }
   wrongQuestions = [];
-  activeQuiz = prepareShuffledQuiz(quiz);
+  activeQuiz = quiz;
   currentQIndex = 0;
   score = 0;
 
