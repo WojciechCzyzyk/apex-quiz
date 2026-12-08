@@ -164,7 +164,8 @@
     const { doc, getDoc, collection, query, where, getDocs } = await import(fbBase + "firebase-firestore.js");
 
     const params = new URLSearchParams(window.location.search);
-    const uid = params.get("uid");
+    const uidParam = params.get("uid");
+    const nickParam = params.get("nick");
 
     const nameEl = document.getElementById("creator-name");
     const avatarEl = document.getElementById("creator-avatar");
