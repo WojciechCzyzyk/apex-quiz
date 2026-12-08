@@ -1067,17 +1067,37 @@ dashForm.addEventListener("submit", async (e) => {
   }
 });
 
-// 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (profil.html?uid=...)
+// 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (@Nick lub profil.html?uid=...)
+function getMyPublicProfileUrl() {
+  const rawName = document.getElementById("topbar-username")?.textContent.trim() || "";
+  const cleanHandle = rawName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ł/g, "l")
+    .replace(/[^a-zA-Z0-9_-]/g, "");
+
+  if (cleanHandle.length >= 2) {
+    return new URL(`@${cleanHandle}`, window.location.origin).href;
+  }
+  return new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
+}
+
 document.getElementById("btn-copy-public-profile")?.addEventListener("click", async () => {
   if (!currentUser) return;
-  const profileUrl = new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
+  const profileUrl = getMyPublicProfileUrl();
   try {
     await navigator.clipboard.writeText(profileUrl);
-    alert(`✅ Stały link do Twojej publicznej strony quizów został skopiowany!\n\nWklej go raz na swoją stronę lub prześlij klasie — każdy quiz, przy którym zaznaczysz „🌐 Widoczny na mojej stronie publicznej”, pojawi się tam automatycznie:\n${profileUrl}`);
+    alert(`✅ Stały, krótki link do Twojej publicznej strony quizów został skopiowany!\n\n${profileUrl}\n\nWklej go raz na swoją stronę lub prześlij klasie — każdy quiz z zaznaczonym polem „🌐 Widoczny na mojej stronie publicznej” pojawi się tam automatycznie.`);
   } catch (_) {
     prompt("Skopiuj stały link do swojej publicznej strony quizów:", profileUrl);
   }
 });
+
+document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
+  if (!currentUser) return;
+  window.open(getMyPublicProfileUrl(), "_blank");
+});
+
 
 document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
   if (!currentUser) return;
