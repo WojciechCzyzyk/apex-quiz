@@ -217,17 +217,17 @@
         document.getElementById("shared-comment").textContent =
           pct >= 80
             ? "Świetny wynik! Jesteś dobrze przygotowany na sprawdzian! 🚀"
-            : "Dobra rozgrzewka! Popraw błędne pytania albo zerknij do ściągawki poniżej.";
+            : "Dobra rozgrzewka! Popraw błędne pytania albo zerknij do ściągawki na profilu twórcy";
 
         const retryBtn = document.getElementById("btn-shared-retry-mistakes");
         if (wrongList.length > 0) {
           retryBtn.textContent = `🎯 Popraw swoje błędy (${wrongList.length})`;
           retryBtn.classList.remove("hidden");
-retryBtn.onclick = () => startRound(wrongList, true);
-} else {
-retryBtn.classList.add("hidden");
-}
-}
+        retryBtn.onclick = () => startRound(wrongList, true);
+        } else {
+          retryBtn.classList.add("hidden");
+        }
+    }
 });
 document.getElementById("btn-shared-restart").addEventListener("click", () => {
 startRound(fullQuizData.pytania, false);
