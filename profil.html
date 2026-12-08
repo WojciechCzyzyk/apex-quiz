@@ -444,8 +444,9 @@
         `;
 
         tile.querySelector(".btn-live-host").addEventListener("click", () => {
-          window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
+          window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}&from=profil`, "_blank");
         });
+
         tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
         tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
         tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
