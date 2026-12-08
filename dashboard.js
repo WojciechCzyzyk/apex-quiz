@@ -291,7 +291,20 @@ function renderQuizzesGrid() {
         ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
     `;
-<!----------------------------------------------------------------->
+     
+    const publicChk = tile.querySelector(".chk-public-quiz");
+    if (publicChk) {
+      publicChk.addEventListener("change", async () => {
+        const newState = publicChk.checked;
+        try {
+          await setDoc(doc(db, "quizzes", quiz.id), { isPublic: newState }, { merge: true });
+          quiz.isPublic = newState;
+        } catch (err) {
+          publicChk.checked = !newState;
+          alert("Nie udało się zmienić widoczności quizu: " + err.message);
+        }
+      });
+    }
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
     tile.querySelector(".btn-live-host").addEventListener("click", () => {
       window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
