@@ -129,12 +129,14 @@
         document.getElementById("shared-meta").textContent = `📘 ${fullQuizData.przedmiot || "Ogólny"} • Klasa ${fullQuizData.klasa || "4-6"}`;
         document.getElementById("shared-title").textContent = fullQuizData.tytul;
 
-        const csBox = document.getElementById("shared-cheatsheet-box");
-        if (fullQuizData.sciagawka_html) {
-          document.getElementById("shared-cheatsheet-content").innerHTML = fullQuizData.sciagawka_html;
-        } else {
-          csBox.classList.add("hidden");
-        }
+        const profileBackUrl = fullQuizData.ownerUid
+          ? `profil.html?uid=${encodeURIComponent(fullQuizData.ownerUid)}`
+          : "profil.html";
+
+        const topBackBtn = document.getElementById("btn-back-to-creator");
+        const sumBackBtn = document.getElementById("btn-summary-back-creator");
+        if (topBackBtn) topBackBtn.href = profileBackUrl;
+        if (sumBackBtn) sumBackBtn.href = profileBackUrl;
 
         loaderBox.classList.add("hidden");
         playerBox.classList.remove("hidden");
