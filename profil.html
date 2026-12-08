@@ -142,20 +142,22 @@
       .then(r => r.ok ? r.text() : "")
       .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
 
-    // LOADER MODUŁOWYCH SEKCJI HTML (identyczny mechanizm jak na stronach Oli i Krzysia)
+    
+     // LOADER MODUŁOWYCH SEKCJI HTML (ignoruje fallback 404->index.html z Cloudflare)
     document.querySelectorAll("[data-plik]").forEach((el) => {
       const filePath = el.getAttribute("data-plik");
       if (!filePath) return;
-      fetch(filePath)
+      fetch("/" + filePath.replace(/^\/+/, ""))
         .then((res) => (res.ok ? res.text() : ""))
         .then((html) => {
-          if (html && html.trim().length > 0) {
+          if (html && html.trim().length > 0 && !/<!doctype\s+html/i.test(html)) {
             el.innerHTML = html;
             el.classList.remove("hidden");
           }
         })
         .catch(() => {});
     });
+
   </script>
 
   <script type="module">
