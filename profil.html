@@ -188,22 +188,54 @@
     });
 
     async function initPublicProfile() {
-      if (!uid) {
+      if (!uidParam && !nickParam) {
         nameEl.textContent = "Nie podano identyfikatora twórcy";
-        emptyTextEl.textContent = "Brak parametru ?uid=... w adresie strony. Poproś autora o prawidłowy link z jego pulpitu.";
+        emptyTextEl.textContent = "Brak nazwy twórcy (@Nick) lub ?uid=... w adresie strony. Poproś autora o prawidłowy link z jego pulpitu.";
         emptyEl.classList.remove("hidden");
         return;
       }
 
       try {
-        // 1. Pobieramy wizytówkę twórcy z kolekcji users
-        const userSnap = await getDoc(doc(db, "users", uid));
-        if (userSnap.exists()) {
-          const u = userSnap.data();
-          const nick = u.imie_ucznia || "Twórca APEX Quiz";
+        let resolvedUid = uidParam;
+        let userData = null;
+
+        // 1A. Wyszukiwanie po ładnym @Nicku (nick_slug)
+        if (nickParam) {
+          const cleanSlug = nickParam
+            .replace(/^@/, "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/ł/g, "l")
+            .replace(/[^a-z0-9_-]/g, "");
+
+          const uQuery = query(collection(db, "users"), where("nick_slug", "==", cleanSlug));
+          const uSnap = await getDocs(uQuery);
+          if (!uSnap.empty) {
+            const firstDoc = uSnap.docs[0];
+            resolvedUid = firstDoc.id;
+            userData = firstDoc.data();
+          }
+        } else if (uidParam) {
+          // 1B. Klasyczne wyszukiwanie po UID
+          const userSnap = await getDoc(doc(db, "users", uidParam));
+          if (userSnap.exists()) {
+            userData = userSnap.data();
+          }
+        }
+
+        if (!resolvedUid) {
+          nameEl.textContent = `Nie znaleziono twórcy @${nickParam}`;
+          emptyTextEl.textContent = "Sprawdź poprawność linku lub poproś autora o zapisanie swojego nicku w pulpicie APEX Quiz.";
+          emptyEl.classList.remove("hidden");
+          return;
+        }
+
+        if (userData) {
+          const nick = userData.imie_ucznia || "Twórca APEX Quiz";
           nameEl.textContent = `Quizy i ściągawki: ${nick}`;
-          avatarEl.textContent = u.avatar || "🦊";
-          document.title = `${nick} — Biblioteka Quizów (APEX Quiz)`;
+          avatarEl.textContent = userData.avatar || "🦊";
+          document.title = `${nick} (@${userData.nick_slug || nick}) — Biblioteka Quizów`;
         } else {
           nameEl.textContent = "Biblioteka Quizów Twórcy";
         }
@@ -211,7 +243,7 @@
         // 2. Pobieramy wyłącznie publiczne quizy danego twórcy (isPublic == true)
         const q = query(
           collection(db, "quizzes"),
-          where("ownerUid", "==", uid),
+          where("ownerUid", "==", resolvedUid),
           where("isPublic", "==", true)
         );
         const snap = await getDocs(q);
