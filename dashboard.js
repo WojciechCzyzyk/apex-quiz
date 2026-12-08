@@ -520,9 +520,68 @@ document.getElementById("menu-open-plans")?.addEventListener("click", () => {
 });
 
 // MODAL ZMIANY NICKU I AWATARA
+// MODAL ZMIANY NICKU, AWATARA ORAZ WIZYTÓWKI (OPIS + ZDJĘCIE)
 const profileModal = document.getElementById("profile-modal");
 const editNicknameInput = document.getElementById("edit-nickname");
 const editAvatarInput = document.getElementById("edit-avatar");
+const editBioTextInput = document.getElementById("edit-bio-text");
+const editBioPhotoInput = document.getElementById("edit-bio-photo");
+const editBioPhotoPreviewWrap = document.getElementById("edit-bio-photo-preview-wrap");
+const editBioPhotoPreview = document.getElementById("edit-bio-photo-preview");
+
+let currentBioText = "";
+let currentBioPhoto = "";
+
+function renderDashboardBioPreview(bioText, bioPhoto) {
+  currentBioText = bioText || "";
+  currentBioPhoto = bioPhoto || "";
+
+  const previewBox = document.getElementById("dash-bio-preview");
+  const previewImg = document.getElementById("dash-bio-img");
+  const previewText = document.getElementById("dash-bio-text");
+  if (!previewBox) return;
+
+  if (!currentBioText && !currentBioPhoto) {
+    previewBox.classList.add("hidden");
+    return;
+  }
+
+  previewBox.classList.remove("hidden");
+  if (currentBioPhoto) {
+    previewImg.src = currentBioPhoto;
+    previewImg.classList.remove("hidden");
+  } else {
+    previewImg.src = "";
+    previewImg.classList.add("hidden");
+  }
+
+  previewText.textContent = currentBioText || "Twoja wizytówka ze zdjęciem jest widoczna na Twojej stronie publicznej.";
+}
+
+function compressBioPhotoToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Nie udało się odczytać zdjęcia."));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Uszkodzony plik obrazu."));
+      img.onload = () => {
+        const maxSide = 480;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 document.getElementById("menu-open-profile")?.addEventListener("click", () => {
   userDropdown.classList.add("hidden");
@@ -530,10 +589,47 @@ document.getElementById("menu-open-profile")?.addEventListener("click", () => {
   const currentAv = document.getElementById("topbar-avatar").textContent.trim() || "🦊";
   editAvatarInput.value = currentAv;
 
+  if (editBioTextInput) editBioTextInput.value = currentBioText;
+  if (editBioPhotoInput) editBioPhotoInput.value = "";
+  if (editBioPhotoPreviewWrap && editBioPhotoPreview) {
+    if (currentBioPhoto) {
+      editBioPhotoPreview.src = currentBioPhoto;
+      editBioPhotoPreviewWrap.classList.remove("hidden");
+    } else {
+      editBioPhotoPreview.src = "";
+      editBioPhotoPreviewWrap.classList.add("hidden");
+    }
+  }
+
   document.querySelectorAll(".avatar-choice").forEach((btn) => {
     btn.style.borderColor = btn.getAttribute("data-avatar") === currentAv ? "#56d364" : "#30363d";
   });
   profileModal.classList.remove("hidden");
+});
+
+editBioPhotoInput?.addEventListener("change", async () => {
+  const file = editBioPhotoInput.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Wybierz poprawny plik graficzny (JPG, PNG, WebP).");
+    editBioPhotoInput.value = "";
+    return;
+  }
+  try {
+    const compressedUrl = await compressBioPhotoToDataUrl(file);
+    currentBioPhoto = compressedUrl;
+    editBioPhotoPreview.src = compressedUrl;
+    editBioPhotoPreviewWrap.classList.remove("hidden");
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+document.getElementById("btn-remove-bio-photo")?.addEventListener("click", () => {
+  currentBioPhoto = "";
+  if (editBioPhotoInput) editBioPhotoInput.value = "";
+  if (editBioPhotoPreview) editBioPhotoPreview.src = "";
+  editBioPhotoPreviewWrap?.classList.add("hidden");
 });
 
 document.getElementById("btn-close-profile-modal")?.addEventListener("click", () => {
@@ -555,6 +651,7 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
   if (!currentUser) return;
   const rawNick = editNicknameInput.value.trim() || "Uczeń";
   const newAvatar = editAvatarInput.value || "🦊";
+  const newBioText = editBioTextInput ? editBioTextInput.value.trim() : "";
   const { isPro: isProInvite, cleanName: newNick } = parseProInviteName(rawNick, "Uczeń");
 
   const nickSlug = newNick
@@ -581,7 +678,9 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
     const updateData = {
       imie_ucznia: newNick,
       nick_slug: nickSlug,
-      avatar: newAvatar
+      avatar: newAvatar,
+      bio_text: newBioText,
+      bio_photo: currentBioPhoto
     };
     if (isProInvite) {
       updateData.plan = "pro";
@@ -590,6 +689,7 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
     await setDoc(doc(db, "users", currentUser.uid), updateData, { merge: true });
     document.getElementById("topbar-username").textContent = newNick;
     document.getElementById("topbar-avatar").textContent = newAvatar;
+    renderDashboardBioPreview(newBioText, currentBioPhoto);
 
     if (isProInvite) {
       currentUserPlan = "pro";
@@ -604,6 +704,7 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
     alert("Nie udało się zapisać profilu: " + err.message);
   }
 });
+
 
 
 // Pomocnicza funkcja tasująca odpowiedzi (Fisher-Yates) bez nadpisywania oryginału w bazie
