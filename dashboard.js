@@ -218,6 +218,7 @@ async function ensureUserProfile(user) {
     if (data.avatar) {
       document.getElementById("topbar-avatar").textContent = data.avatar;
     }
+    renderDashboardBioPreview(data.bio_text || "", data.bio_photo || "");
   }
 
   currentUserPlan = currentPlan;
