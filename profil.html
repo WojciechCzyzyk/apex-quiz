@@ -367,6 +367,20 @@
           nameEl.textContent = `Quizy i ściągawki: ${nick}`;
           avatarEl.textContent = userData.avatar || "🦊";
           document.title = `${nick} (@${userData.nick_slug || nick}) — Biblioteka Quizów`;
+          const bioCard = document.getElementById("creator-bio-card");
+          const bioImg = document.getElementById("creator-bio-img");
+          const bioText = document.getElementById("creator-bio-text");
+          if (bioCard && (userData.bio_text || userData.bio_photo)) {
+            bioCard.classList.remove("hidden");
+            if (userData.bio_photo && bioImg) {
+              bioImg.src = userData.bio_photo;
+              bioImg.classList.remove("hidden");
+            }
+            if (bioText) {
+              bioText.textContent = userData.bio_text || "";
+            }
+          }
+
         } else {
           nameEl.textContent = "Biblioteka Quizów Twórcy";
         }
