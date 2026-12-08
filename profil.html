@@ -133,23 +133,22 @@
     <!-- DOLNA MODUŁOWA RAMKA PERSONALNA -->
     <section class="card custom-section-card hidden" data-plik="sekcje/dodatek.html" style="margin-top: 24px;"></section>
 
+    <!-- MODAL PODGLĄDU ŚCIĄGAWKI / TESTU / KLUCZA PDF DO DRUKU -->
+    <div id="cheatsheet-modal" class="modal-backdrop hidden">
+      <div class="modal-window">
+        <div class="modal-header no-print">
+          <h3 id="modal-cheatsheet-title">📄 Ściągawka przed sprawdzianem</h3>
+          <div class="modal-actions">
+            <button id="btn-print-cheatsheet" class="btn-primary" type="button">🖨️ Drukuj / Zapisz PDF</button>
+            <button id="btn-close-modal" class="btn-ghost" type="button">✖ Zamknij</button>
+          </div>
+        </div>
+        <div id="modal-cheatsheet-body" class="cheatsheet-paper"></div>
+      </div>
+    </div>
+
   </main>
 
-  <!-- MODAL DRUKU PDF A4 (ŚCIĄGAWKA / TEST PDF / KLUCZ PDF) -->
-  <div id="cheatsheet-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header no-print">
-        <h3 id="modal-cheatsheet-title">📄 Ściągawka przed sprawdzianem</h3>
-        <div style="display: flex; gap: 8px;">
-          <button id="btn-print-cheatsheet" class="btn-primary" type="button">🖨️ Drukuj / Zapisz PDF</button>
-          <button id="btn-close-modal" class="btn-ghost" type="button">✕ Zamknij</button>
-        </div>
-      </div>
-      <div id="modal-cheatsheet-body" class="cheatsheet-paper"></div>
-    </div>
-  </div>
-
-  
   <!-- WSPÓLNA STOPKA AKADEMII -->
   <div id="shared-footer-container"></div>
   <script>
@@ -171,7 +170,6 @@
         .catch(() => {});
     });
   </script>
-
   <script type="module">
     import { db } from "./firebase-config.js";
     const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
@@ -204,7 +202,6 @@
       }
     });
 
-    // FUNKCJE WYDRUKU PDF A4 (ŚCIĄGAWKA / TEST PDF / KLUCZ PDF)
     function openCheatsheet(quiz) {
       document.getElementById("modal-cheatsheet-title").textContent = `📄 Ściągawka przed sprawdzianem: ${quiz.tytul}`;
       document.getElementById("modal-cheatsheet-body").innerHTML = `
@@ -258,7 +255,6 @@
       `;
       modal.classList.remove("hidden");
     }
-
     function openAnswerKey(quiz) {
       const letters = ["A", "B", "C", "D", "E", "F"];
       const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
@@ -288,6 +284,7 @@
     }
 
     document.getElementById("btn-close-modal")?.addEventListener("click", () => modal.classList.add("hidden"));
+
     document.getElementById("btn-print-cheatsheet")?.addEventListener("click", () => {
       const paperContent = document.getElementById("modal-cheatsheet-body").innerHTML;
       const printFrame = document.createElement("iframe");
@@ -315,7 +312,6 @@
       printFrame.contentWindow.print();
       setTimeout(() => printFrame.remove(), 1000);
     });
-
     async function initPublicProfile() {
       if (!uidParam && !nickParam) {
         nameEl.textContent = "Nie podano identyfikatora twórcy";
@@ -351,7 +347,7 @@
           }
         }
 
-                if (!resolvedUid) {
+        if (!resolvedUid) {
           nameEl.textContent = `Nie znaleziono twórcy @${nickParam}`;
           emptyTextEl.textContent = "Sprawdź poprawność linku lub poproś autora o zapisanie swojego nicku w pulpicie APEX Quiz.";
           emptyEl.classList.remove("hidden");
@@ -367,7 +363,6 @@
           nameEl.textContent = "Biblioteka Quizów Twórcy";
         }
 
-        // 2. Pobieramy wyłącznie publiczne quizy danego twórcy (isPublic == true)
         const q = query(
           collection(db, "quizzes"),
           where("ownerUid", "==", resolvedUid),
@@ -412,9 +407,6 @@
         filtersEl.appendChild(btn);
       });
     }
-
-   
-
     function renderQuizzes() {
       gridEl.innerHTML = "";
       const filtered = selectedSubject === "Wszystkie"
@@ -441,7 +433,7 @@
             <h4>${quiz.tytul}</h4>
             <p class="muted-text">${quiz.opis || "Interaktywny trener przed sprawdzianem + ściągawka A4."}</p>
           </div>
-                    <div class="quiz-tile-actions">
+          <div class="quiz-tile-actions">
             <a href="quiz.html?id=${encodeURIComponent(quiz.id)}" class="btn-primary" style="text-align: center;">🚀 Uruchom</a>
             <button class="btn-primary btn-live-host" type="button" style="background: #2563eb; border-color: #3b82f6;" title="Otwórz turniej klasowy na żywo (PIN + QR)">🎮 Gra na żywo</button>
             <button class="btn-secondary btn-share" type="button" title="Skopiuj link do wysłania kolegom z klasy">📤 Udostępnij</button>
@@ -484,4 +476,3 @@
   </script>
 </body>
 </html>
-
