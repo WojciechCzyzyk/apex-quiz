@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteka Quizów Twórcy — APEX Quiz</title>
+  <link rel="icon" type="image/png" href="favicon_apex_quiz.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <!-- Google Analytics 4 (APEX Quiz) -->
+  <script>
+    (function() {
+      var gaId = "G-8ZZ8DQK28Y";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www." + "googletagmanager.com" + "/gtag/js?id=" + gaId;
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    })();
+  </script>
+
+  <style>
+    .creator-hero {
+      background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+      border: 1px solid #30363d;
+      border-left: 5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .creator-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .creator-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #21262d;
+      border: 2px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+    }
+    .custom-section-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-pill {
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="dash-topbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div class="dash-brand">
+      <a href="index.html" class="brand-link">⚡ APEX <span>Quiz</span></a>
+      <span class="badge-beta" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; border-color: #38bdf8;">🌐 Biblioteka Publiczna</span>
+    </div>
+    <nav class="dash-nav" style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="live.html" class="btn-secondary" style="border-color: #38bdf8; color: #38bdf8; padding: 7px 14px;">🎮 Gra na żywo (PIN)</a>
+      <a href="dashboard.html" class="btn-primary" style="padding: 7px 14px;">✨ Stwórz własny quiz</a>
+    </nav>
+  </header>
+
+  <main class="dash-container">
+
+    <!-- WIZYTÓWKA TWÓRCY (dane automatyczne z Firestore) -->
+    <section class="creator-hero">
+      <div class="creator-info">
+        <div id="creator-avatar" class="creator-avatar">🦊</div>
+        <div>
+          <div style="font-size: 0.82rem; color: #38bdf8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Publiczna Baza Wiedzy i Quizów</div>
+          <h1 id="creator-name" style="margin: 4px 0; font-size: 1.5rem; color: #ffffff;">Ładowanie profilu twórcy...</h1>
+          <p id="creator-subtitle" class="muted-text" style="margin: 0;">Kliknij dowolny zestaw poniżej, aby rozwiązać test online lub pobrać ściągawkę A4 przed sprawdzianem.</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <span class="badge-beta" style="padding: 8px 14px; font-size: 0.9rem;">📚 Publiczne quizy: <strong id="public-count">0</strong></span>
+        <button id="btn-share-profile" class="btn-secondary" type="button">📤 Udostępnij tę stronę</button>
+      </div>
+    </section>
+
+    <!-- GÓRNA MODUŁOWA RAMKA PERSONALNA (Aby dodać nową kartę, skopiuj 1 linijkę z data-plik!) -->
+    <section class="card custom-section-card hidden" data-plik="sekcje/powitanie.html"></section>
+
+    <!-- FILTR PRZEDMIOTÓW -->
+    <div id="subject-filters" class="filter-pills"></div>
+
+    <!-- SIATKA PUBLICZNYCH QUIZÓW -->
+    <div id="public-quizzes-grid" class="quizzes-grid"></div>
+
+    <!-- STAN PUSTY / BŁĄD -->
+    <div id="public-empty-state" class="empty-state hidden">
+      <p id="public-empty-text" style="font-size: 1.05rem; color: #e6edf3;">Ten twórca nie opublikował jeszcze żadnego quizu na swojej stronie.</p>
+      <p class="muted-text">Aby opublikować zestaw, autor musi zaznaczyć pole „🌐 Widoczny na mojej stronie publicznej” w swoim pulpicie.</p>
+    </div>
+
+    <!-- DOLNA MODUŁOWA RAMKA PERSONALNA (np. linki do innych stron, ogłoszenia klasy) -->
+    <section class="card custom-section-card hidden" data-plik="sekcje/dodatek.html" style="margin-top: 24px;"></section>
+
+  </main>
+
+  <!-- WSPÓLNA STOPKA AKADEMII -->
+  <div id="shared-footer-container"></div>
+  <script>
+    fetch("stopka.html")
+      .then(r => r.ok ? r.text() : "")
+      .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
+
+    // LOADER MODUŁOWYCH SEKCJI HTML (identyczny mechanizm jak na stronach Oli i Krzysia)
+    document.querySelectorAll("[data-plik]").forEach((el) => {
+      const filePath = el.getAttribute("data-plik");
+      if (!filePath) return;
+      fetch(filePath)
+        .then((res) => (res.ok ? res.text() : ""))
+        .then((html) => {
+          if (html && html.trim().length > 0) {
+            el.innerHTML = html;
+            el.classList.remove("hidden");
+          }
+        })
+        .catch(() => {});
+    });
+  </script>
+
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
+    const { doc, getDoc, collection, query, where, getDocs } = await import(fbBase + "firebase-firestore.js");
+
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid");
+
+    const nameEl = document.getElementById("creator-name");
+    const avatarEl = document.getElementById("creator-avatar");
+    const countEl = document.getElementById("public-count");
+    const gridEl = document.getElementById("public-quizzes-grid");
+    const emptyEl = document.getElementById("public-empty-state");
+    const emptyTextEl = document.getElementById("public-empty-text");
+    const filtersEl = document.getElementById("subject-filters");
+
+    let allPublicQuizzes = [];
+    let selectedSubject = "Wszystkie";
+
+    document.getElementById("btn-share-profile")?.addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("✅ Link do tej strony z quizami został skopiowany do schowka!\n\n" + url);
+      } catch (_) {
+        prompt("Skopiuj link do tej strony z quizami:", url);
+      }
+    });
+
+    async function initPublicProfile() {
+      if (!uid) {
+        nameEl.textContent = "Nie podano identyfikatora twórcy";
+        emptyTextEl.textContent = "Brak parametru ?uid=... w adresie strony. Poproś autora o prawidłowy link z jego pulpitu.";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        // 1. Pobieramy wizytówkę twórcy z kolekcji users
+        const userSnap = await getDoc(doc(db, "users", uid));
+        if (userSnap.exists()) {
+          const u = userSnap.data();
+          const nick = u.imie_ucznia || "Twórca APEX Quiz";
+          nameEl.textContent = `Quizy i ściągawki: ${nick}`;
+          avatarEl.textContent = u.avatar || "🦊";
+          document.title = `${nick} — Biblioteka Quizów (APEX Quiz)`;
+        } else {
+          nameEl.textContent = "Biblioteka Quizów Twórcy";
+        }
+
+        // 2. Pobieramy wyłącznie publiczne quizy danego twórcy (isPublic == true)
+        const q = query(
+          collection(db, "quizzes"),
+          where("ownerUid", "==", uid),
+          where("isPublic", "==", true)
+        );
+        const snap = await getDocs(q);
+        allPublicQuizzes = [];
+        snap.forEach((docSnap) => {
+          allPublicQuizzes.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        allPublicQuizzes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        countEl.textContent = allPublicQuizzes.length;
+
+        renderFilters();
+        renderQuizzes();
+      } catch (err) {
+        console.error(err);
+        nameEl.textContent = "Błąd ładowania biblioteki";
+        emptyTextEl.textContent = "Nie udało się pobrać quizów: " + err.message;
+        emptyEl.classList.remove("hidden");
+      }
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      if (allPublicQuizzes.length === 0) return;
+
+      const subjects = ["Wszystkie", ...new Set(allPublicQuizzes.map((q) => q.przedmiot || "Ogólny"))];
+      if (subjects.length <= 2) return; // Nie pokazuj filtrów, jeśli jest tylko 1 przedmiot
+
+      subjects.forEach((subj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-pill" + (selectedSubject === subj ? " active" : "");
+        btn.textContent = subj === "Wszystkie" ? `📚 Wszystkie (${allPublicQuizzes.length})` : `📘 ${subj}`;
+        btn.addEventListener("click", () => {
+          selectedSubject = subj;
+          renderFilters();
+          renderQuizzes();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+        function renderQuizzes() {
+      gridEl.innerHTML = "";
+      const filtered = selectedSubject === "Wszystkie"
+        ? allPublicQuizzes
+        : allPublicQuizzes.filter((q) => (q.przedmiot || "Ogólny") === selectedSubject);
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      filtered.forEach((quiz) => {
+        const tile = document.createElement("article");
+        tile.className = "quiz-tile";
+        const count = Array.isArray(quiz.pytania) ? quiz.pytania.length : 0;
+
+        tile.innerHTML = `
+          <div>
+            <div class="quiz-meta">
+              <span>📘 ${quiz.przedmiot || "Ogólny"} • Klasa ${quiz.klasa || "4-6"}</span>
+              <span>${count} pytań</span>
+            </div>
+            <h4>${quiz.tytul}</h4>
+            <p class="muted-text">${quiz.opis || "Interaktywny quiz przed sprawdzianem + gotowa ściągawka A4."}</p>
+          </div>
+          <div class="quiz-tile-actions" style="grid-template-columns: 1fr;">
+            <a href="quiz.html?id=${encodeURIComponent(quiz.id)}" class="btn-primary" style="text-align: center;">🚀 Rozwiąż quiz i otwórz ściągawkę</a>
+          </div>
+        `;
+        gridEl.appendChild(tile);
+      });
+    }
+
+    initPublicProfile();
+  </script>
+</body>
+</html>
