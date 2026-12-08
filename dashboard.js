@@ -556,12 +556,36 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
   const newAvatar = editAvatarInput.value || "🦊";
   const { isPro: isProInvite, cleanName: newNick } = parseProInviteName(rawNick, "Uczeń");
 
-  const updateData = { imie_ucznia: newNick, avatar: newAvatar };
-  if (isProInvite) {
-    updateData.plan = "pro";
-  }
+  const nickSlug = newNick
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ł/g, "l")
+    .replace(/[^a-z0-9_-]/g, "");
 
   try {
+    if (nickSlug.length >= 2) {
+      const slugQ = query(collection(db, "users"), where("nick_slug", "==", nickSlug));
+      const slugSnap = await getDocs(slugQ);
+      let takenByOther = false;
+      slugSnap.forEach((docItem) => {
+        if (docItem.id !== currentUser.uid) takenByOther = true;
+      });
+      if (takenByOther) {
+        alert(`⚠️ Nick „@${newNick}” jest już zajęty przez innego twórcę. Wybierz inną nazwę (np. dopisz cyfrę)!`);
+        return;
+      }
+    }
+
+    const updateData = {
+      imie_ucznia: newNick,
+      nick_slug: nickSlug,
+      avatar: newAvatar
+    };
+    if (isProInvite) {
+      updateData.plan = "pro";
+    }
+
     await setDoc(doc(db, "users", currentUser.uid), updateData, { merge: true });
     document.getElementById("topbar-username").textContent = newNick;
     document.getElementById("topbar-avatar").textContent = newAvatar;
@@ -579,6 +603,7 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
     alert("Nie udało się zapisać profilu: " + err.message);
   }
 });
+
 
 // Pomocnicza funkcja tasująca odpowiedzi (Fisher-Yates) bez nadpisywania oryginału w bazie
 let lastPreparedQuiz = null;
