@@ -296,6 +296,17 @@
           return;
         }
         quizData = { id: snap.id, ...snap.data() };
+        const isFromProfil = new URLSearchParams(window.location.search).get("from") === "profil";
+        if (isFromProfil) {
+          const backProfileUrl = quizData.ownerUid
+            ? `profil.html?uid=${encodeURIComponent(quizData.ownerUid)}`
+            : "profil.html";
+          document.querySelectorAll(".btn-host-back").forEach((linkEl) => {
+            linkEl.href = backProfileUrl;
+            linkEl.textContent = "⬅️ Wróć do profilu";
+          });
+        }
+
         if (!Array.isArray(quizData.pytania) || quizData.pytania.length === 0) {
           showLoaderError("❌ Pusty quiz", "Ten quiz nie zawiera jeszcze pytań.");
           return;
