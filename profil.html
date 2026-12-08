@@ -163,10 +163,12 @@
     const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
     const { doc, getDoc, collection, query, where, getDocs } = await import(fbBase + "firebase-firestore.js");
 
+
     const params = new URLSearchParams(window.location.search);
     const uidParam = params.get("uid");
-    const nickParam = params.get("nick");
-
+    const pathMatch = decodeURIComponent(window.location.pathname).match(/\/@([^/]+)/);
+    const nickParam = params.get("nick") || (pathMatch ? pathMatch[1] : null);
+    
     const nameEl = document.getElementById("creator-name");
     const avatarEl = document.getElementById("creator-avatar");
     const countEl = document.getElementById("public-count");
