@@ -159,13 +159,8 @@
     });
 
   </script>
-
-  <script type="module">
-    
-    const cfgUrl = window.location.pathname.includes("/apex-quiz/")
-      ? "/apex-quiz/firebase-config.js"
-      : "/firebase-config.js";
-    const { db } = await import(cfgUrl);
+   <script type="module">
+    import { db } from "./firebase-config.js";
     
     const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
     const { doc, getDoc, collection, query, where, getDocs } = await import(fbBase + "firebase-firestore.js");
