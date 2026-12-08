@@ -168,8 +168,9 @@
 
     const params = new URLSearchParams(window.location.search);
     const uidParam = params.get("uid");
-    const pathMatch = decodeURIComponent(window.location.pathname).match(/\/@([^/]+)/);
-    const nickParam = params.get("nick") || (pathMatch ? pathMatch[1] : null);
+    const pathMatch = decodeURIComponent(window.location.pathname).replace(/^\/+|\/+$/g, "");
+    const nickParam = params.get("nick") || (pathMatch && !["profil", "profil.html"].includes(pathMatch.toLowerCase()) ? pathMatch : null);
+
     
     const nameEl = document.getElementById("creator-name");
     const avatarEl = document.getElementById("creator-avatar");
