@@ -1076,12 +1076,17 @@ function getMyPublicProfileUrl() {
     .replace(/ł/g, "l")
     .replace(/[^a-zA-Z0-9_-]/g, "");
 
-if (cleanHandle.length >= 2) {
-  return new URL(`${cleanHandle}`, window.location.origin).href;
+  const isPagesDev = window.location.hostname.endsWith("pages.dev");
+
+  if (cleanHandle.length >= 2) {
+    if (isPagesDev) {
+      return new URL(`${cleanHandle}`, window.location.origin).href;
+    }
+    return new URL(`profil.html?nick=${encodeURIComponent(cleanHandle)}`, window.location.href).href;
+  }
+  return new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
 }
-  
-  return new URL(`profil?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
-}
+
 
 
 document.getElementById("btn-copy-public-profile")?.addEventListener("click", async () => {
