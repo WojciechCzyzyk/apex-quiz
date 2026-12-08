@@ -260,29 +260,44 @@
           <h3>🎨 Twój Nick i Awatar</h3>
           <button id="btn-close-profile-modal" class="btn-ghost" type="button">✖</button>
         </div>
-        <form id="profile-edit-form" style="padding: 16px;">
+                <form id="profile-edit-form" style="padding: 16px;">
           <div class="form-group">
             <label for="edit-nickname">Twój nick lub imię (wyświetlane na pasku)</label>
             <input type="text" id="edit-nickname" placeholder="np. Bartek, Zuzia, wczyzyk" maxlength="24" required>
           </div>
 
-          <div class="form-group" style="margin-top: 14px;">
+          <div class="form-group" style="margin-top: 12px;">
             <label>Wybierz swój awatar</label>
             <div id="avatar-picker" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px;">
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦊" style="font-size: 1.5rem; padding: 10px;">🦊</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🐱" style="font-size: 1.5rem; padding: 10px;">🐱</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦄" style="font-size: 1.5rem; padding: 10px;">🦄</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🚀" style="font-size: 1.5rem; padding: 10px;">🚀</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦉" style="font-size: 1.5rem; padding: 10px;">🦉</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🤖" style="font-size: 1.5rem; padding: 10px;">🤖</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="👑" style="font-size: 1.5rem; padding: 10px;">👑</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🎮" style="font-size: 1.5rem; padding: 10px;">🎮</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦊" style="font-size: 1.5rem; padding: 8px;">🦊</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🐱" style="font-size: 1.5rem; padding: 8px;">🐱</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦄" style="font-size: 1.5rem; padding: 8px;">🦄</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🚀" style="font-size: 1.5rem; padding: 8px;">🚀</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦉" style="font-size: 1.5rem; padding: 8px;">🦉</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🤖" style="font-size: 1.5rem; padding: 8px;">🤖</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="👑" style="font-size: 1.5rem; padding: 8px;">👑</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🎮" style="font-size: 1.5rem; padding: 8px;">🎮</button>
             </div>
             <input type="hidden" id="edit-avatar" value="🦊">
           </div>
 
-          <button type="submit" class="btn-primary btn-full" style="margin-top: 18px;">💾 Zapisz zmiany</button>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="edit-bio-text">Opis / powitanie na Twojej stronie publicznej (opcjonalnie)</label>
+            <textarea id="edit-bio-text" rows="3" maxlength="500" placeholder="Np. Cześć! Tu Bartek — wrzucam tu moje quizy i ściągawki przed sprawdzianami z biologii i geografii."></textarea>
+          </div>
+
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="edit-bio-photo">Zdjęcie lub grafika do wizytówki (opcjonalnie)</label>
+            <input type="file" id="edit-bio-photo" accept="image/*" style="padding: 8px; background: #0d1117; border: 1px dashed #38bdf8; border-radius: 8px; width: 100%; color: #e6edf3; font-size: 0.85rem;">
+            <div id="edit-bio-photo-preview-wrap" class="hidden" style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+              <img id="edit-bio-photo-preview" src="" alt="Podgląd zdjęcia" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #38bdf8;">
+              <button type="button" id="btn-remove-bio-photo" class="btn-ghost" style="color: #f87171; font-size: 0.84rem; padding: 6px 10px;">🗑️ Usuń zdjęcie</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-save-profile" class="btn-primary btn-full" style="margin-top: 16px;">💾 Zapisz profil i wizytówkę</button>
         </form>
+
       </div>
     </div>
 
