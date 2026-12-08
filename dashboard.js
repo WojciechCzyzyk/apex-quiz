@@ -1042,6 +1042,24 @@ dashForm.addEventListener("submit", async (e) => {
   }
 });
 
+// 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (profil.html?uid=...)
+document.getElementById("btn-copy-public-profile")?.addEventListener("click", async () => {
+  if (!currentUser) return;
+  const profileUrl = new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
+  try {
+    await navigator.clipboard.writeText(profileUrl);
+    alert(`✅ Stały link do Twojej publicznej strony quizów został skopiowany!\n\nWklej go raz na swoją stronę lub prześlij klasie — każdy quiz, przy którym zaznaczysz „🌐 Widoczny na mojej stronie publicznej”, pojawi się tam automatycznie:\n${profileUrl}`);
+  } catch (_) {
+    prompt("Skopiuj stały link do swojej publicznej strony quizów:", profileUrl);
+  }
+});
+
+document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
+  if (!currentUser) return;
+  window.open(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, "_blank");
+});
+//-------------------------------------------------------
+
 document.getElementById("btn-reset-password").addEventListener("click", async () => {
   clearError();
   const email = document.getElementById("auth-email").value.trim();
