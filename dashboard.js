@@ -264,6 +264,7 @@ function renderQuizzesGrid() {
 
     const remainingDeletes = Math.max(0, FREE_DELETE_LIMIT - freeDeletesUsed);
     const canDelete = currentUserPlan !== "free" || remainingDeletes > 0;
+    const isPublicChecked = quiz.isPublic === true ? "checked" : ""; // <-- DOPISZ TĘ LINIJKĘ
 
     tile.innerHTML = `
       <div>
@@ -273,6 +274,10 @@ function renderQuizzesGrid() {
         </div>
         <h4>${quiz.tytul}</h4>
         <p class="muted-text">${quiz.opis || "Interaktywny trener przed sprawdzianem + ściągawka A4."}</p>
+        <label style="display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 10px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; cursor: pointer; font-size: 0.84rem; color: #e0f2fe;">
+          <input type="checkbox" class="chk-public-quiz" ${isPublicChecked} style="width: 16px; height: 16px; accent-color: #38bdf8; cursor: pointer;">
+          <span>🌐 Widoczny na mojej stronie publicznej</span>
+        </label>
       </div>
       <div class="quiz-tile-actions">
         <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
@@ -286,7 +291,7 @@ function renderQuizzesGrid() {
         ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
     `;
-
+<!----------------------------------------------------------------->
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
     tile.querySelector(".btn-live-host").addEventListener("click", () => {
       window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
