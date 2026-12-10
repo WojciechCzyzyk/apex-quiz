@@ -334,7 +334,7 @@
         createdAtMs: Date.now()
       });
 
-      const joinUrl = `https://pages.dev{roomPin}`;
+      const joinUrl = "https://quiz-apex.pages.dev/live?pin="+roomPin;
       document.getElementById("join-url-text").textContent = "quiz-apex.pages.dev/live";
       
       document.getElementById("lobby-pin-display").textContent = `${roomPin.slice(0, 3)} ${roomPin.slice(3)}`;
