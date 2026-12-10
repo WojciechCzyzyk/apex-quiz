@@ -334,8 +334,9 @@
         createdAtMs: Date.now()
       });
 
-      const joinUrl = new URL(`live.html?pin=${roomPin}`, window.location.href).href;
-      document.getElementById("join-url-text").textContent = joinUrl.replace(/^https?:\/\//, "").split("?")[0];
+      const joinUrl = `https://pages.dev{roomPin}`;
+      document.getElementById("join-url-text").textContent = "quiz-apex.pages.dev/live";
+      
       document.getElementById("lobby-pin-display").textContent = `${roomPin.slice(0, 3)} ${roomPin.slice(3)}`;
       document.getElementById("lobby-quiz-title").textContent = `📘 ${quizData.tytul} (${quizData.pytania.length} pytań)`;
 
