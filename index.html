@@ -48,9 +48,26 @@
   }
   </script>
 
-
-
  <link rel="stylesheet" href="style.css">
+  
+<!-- Google Analytics 4 (APEX Quiz) --> <!-- <-- DOPISZ OD TEGO MIEJSCA -->
+    <!-- Google Analytics 4 (APEX Quiz - odporny na skracanie URL) -->
+  <script>
+    (function() {
+      var gaId = "G-8ZZ8DQK28Y";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www." + "googletagmanager.com" + "/gtag/js?id=" + gaId;
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    })();
+  </script>
+
+  
 </head>
 <body>
 
@@ -59,8 +76,10 @@
     <div class="container">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
              <div class="badge">🎁 Pula 100 darmowych kont na 30 dni (0 zł) • Zero reklam</div>
-
-        <a href="dashboard.html" class="btn btn-secondary" style="border-color: #56d364; color: #56d364; padding: 8px 16px;">👤 Zaloguj / Mój Pulpit</a>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"> <!-- <-- DOPISZ OD TEGO MIEJSCA -->
+          <a href="live.html" class="btn btn-secondary" style="border-color: #38bdf8; color: #38bdf8; padding: 8px 14px;">🎮 Dołącz do gry (PIN)</a>
+          <a href="dashboard.html" class="btn btn-secondary" style="border-color: #56d364; color: #56d364; padding: 8px 16px;">👤 Zaloguj / Mój Pulpit</a>
+        </div>
       </div>
 
       <h1>Sprawdzian lub egzamin? Stwórz quiz i ściągawkę w <span class="accent">60 sekund</span></h1>

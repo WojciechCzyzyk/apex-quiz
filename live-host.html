@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX Live — Tablica Prowadzącego</title>
+  <link rel="icon" type="image/png" href="favicon_apex_quiz.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <!-- Google Analytics 4 (APEX Quiz) -->
+  <script>
+    (function() {
+      var gaId = "G-8ZZ8DQK28Y";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www." + "googletagmanager.com" + "/gtag/js?id=" + gaId;
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    })();
+  </script>
+
+  <style>
+    .live-shell { max-width: 1120px; margin: 0 auto; padding: 18px 20px 48px; }
+    .pin-banner {
+      background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+      border: 2px solid #56d364;
+      border-radius: 18px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+    .pin-digits {
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #56d364;
+      line-height: 1.05;
+      font-family: 'Segoe UI', monospace;
+    }
+    .players-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 90px;
+      padding: 16px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      margin-top: 12px;
+    }
+    .player-chip {
+      background: #161b22;
+      border: 1px solid #38bdf8;
+      color: #f0f6fc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .player-chip:hover { border-color: #f87171; text-decoration: line-through; }
+
+    .kahoot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .k-tile {
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: #ffffff;
+      font-size: 1.18rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      transition: opacity 0.25s, transform 0.2s;
+    }
+    .k-0 { background: #dc2626; border: 2px solid #f87171; }
+    .k-1 { background: #2563eb; border: 2px solid #60a5fa; }
+    .k-2 { background: #d97706; border: 2px solid #fbbf24; }
+    .k-3 { background: #16a34a; border: 2px solid #4ade80; }
+    .k-dimmed { opacity: 0.28; }
+    .k-winner { transform: scale(1.02); box-shadow: 0 0 0 4px #ffffff, 0 10px 25px rgba(86,211,100,0.5); }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: #21262d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+    .timer-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #56d364, #38bdf8);
+      width: 100%;
+      transition: width 0.25s linear;
+    }
+    .podium-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 16px;
+      margin: 28px 0;
+      flex-wrap: wrap;
+    }
+    .podium-col {
+      text-align: center;
+      background: #161b22;
+      border: 2px solid #30363d;
+      border-radius: 14px 14px 0 0;
+      padding: 16px 20px;
+      min-width: 170px;
+    }
+    .podium-1 { border-color: #fbbf24; min-height: 210px; background: rgba(251, 191, 36, 0.12); }
+    .podium-2 { border-color: #94a3b8; min-height: 165px; }
+    .podium-3 { border-color: #d97706; min-height: 135px; }
+  </style>
+</head>
+<body>
+
+  <header class="dash-topbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div class="dash-brand" style="display: flex; align-items: center; gap: 10px;">
+      <a href="dashboard.html" class="brand-link">⚡ APEX <span>Live</span></a>
+      <span class="badge-beta" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid #38bdf8;">🎮 Tryb Klasowy (Tablica)</span>
+    </div>
+    <nav class="dash-nav" style="display: flex; align-items: center; gap: 10px;">
+      <span id="host-room-badge" class="badge-beta hidden" style="font-size: 0.95rem; padding: 6px 12px;">PIN: <strong>------</strong></span>
+     <a href="dashboard.html" class="btn-secondary btn-host-back" style="padding: 7px 14px; font-size: 0.88rem;">⬅️ Wróć do pulpitu</a>
+    </nav>
+  </header>
+
+  <main class="live-shell">
+    <!-- EKRAN 0: ŁADOWANIE -->
+    <section id="host-loader" class="auth-card" style="text-align: center;">
+      <h2 id="host-loader-title">⏳ Przygotowuję pokój turniejowy...</h2>
+      <p id="host-loader-desc" class="muted-text">Sprawdzam uprawnienia i generuję kod PIN dla klasy.</p>
+    </section>
+
+    <!-- EKRAN 1: POCZEKALNIA (LOBBY) -->
+    <section id="host-lobby" class="hidden">
+      <div class="pin-banner">
+        <div>
+          <div style="font-size: 0.95rem; color: #8b949e; margin-bottom: 4px;">
+            1. Otwórz na telefonie adres: <strong id="join-url-text" style="color: #38bdf8;">...</strong>
+          </div>
+          <div style="font-size: 0.95rem; color: #8b949e; margin-bottom: 8px;">2. Wpisz kod PIN pokoju:</div>
+          <div id="lobby-pin-display" class="pin-digits">000 000</div>
+          <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <button id="btn-copy-join-link" type="button" class="btn-secondary" style="padding: 7px 12px; font-size: 0.85rem;">📋 Kopiuj link dla uczniów</button>
+            <label style="font-size: 0.88rem; color: #c9d1d9;">
+              ⏱️ Czas na pytanie:
+              <select id="host-time-limit" style="padding: 5px 8px; border-radius: 6px; background: #0d1117; color: #fff; border: 1px solid #30363d;">
+                <option value="15">15 sekund</option>
+                <option value="20" selected>20 sekund (zalecane)</option>
+                <option value="30">30 sekund</option>
+                <option value="45">45 sekund (zadania matematyczne)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div style="text-align: center; background: #ffffff; padding: 10px; border-radius: 12px;">
+          <img id="lobby-qr-img" src="" alt="Kod QR dołączenia" style="width: 150px; height: 150px; display: block;">
+          <div style="color: #111827; font-size: 0.75rem; font-weight: 700; margin-top: 4px;">Zeskanuj aparatem</div>
+        </div>
+      </div>
+
+      <div class="player-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 id="lobby-quiz-title" style="margin: 0;">Tytuł quizu</h2>
+            <p class="muted-text" style="margin: 4px 0 0;">Uczniowie w poczekalni: <strong id="lobby-players-count" style="color: #56d364; font-size: 1.2rem;">0</strong> <span style="font-size: 0.82rem;">(kliknij nick, aby usunąć)</span></p>
+          </div>
+          <button id="btn-start-live-game" type="button" class="btn-primary" style="font-size: 1.15rem; padding: 14px 26px;">
+            🚀 Rozpocznij turniej!
+          </button>
+        </div>
+
+        <div id="lobby-players-list" class="players-cloud">
+          <span class="muted-text">Oczekiwanie na dołączenie pierwszych uczniów...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 2: AKTYWNE PYTANIE / PODSUMOWANIE RUNDY -->
+    <section id="host-stage" class="player-card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span id="stage-progress" class="badge-beta" style="font-size: 1rem;">Pytanie 1 / 10</span>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span style="font-size: 1.05rem; color: #c9d1d9;">Odpowiedzi: <strong id="stage-answered-count" style="color: #56d364;">0 / 0</strong></span>
+          <span id="stage-timer-text" style="font-size: 1.5rem; font-weight: 900; color: #38bdf8; min-width: 64px; text-align: right;">20 s</span>
+        </div>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div id="stage-timer-bar" class="timer-bar-fill"></div>
+      </div>
+
+      <h2 id="stage-question-text" style="font-size: clamp(1.35rem, 2.6vw, 1.95rem); line-height: 1.35; margin: 8px 0 14px;">Treść pytania</h2>
+
+      <div id="stage-options-grid" class="kahoot-grid"></div>
+
+      <div id="stage-explanation-box" class="feedback-box hidden" style="margin-top: 16px; font-size: 1.02rem;"></div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+        <button id="btn-reveal-now" type="button" class="btn-secondary">⏹️ Zakończ rundę i pokaż odpowiedź</button>
+        <button id="btn-next-round" type="button" class="btn-primary hidden" style="font-size: 1.08rem; padding: 12px 22px;">Następne pytanie ➡️</button>
+      </div>
+
+      <!-- Mini ranking Top 5 po rundzie -->
+      <div id="stage-leaderboard" class="hidden" style="margin-top: 22px; background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 16px;">
+        <h3 style="margin: 0 0 10px; color: #fbbf24;">🏅 Ranking po tej rundzie (Top 5)</h3>
+        <div id="stage-leaderboard-rows" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+    </section>
+
+    <!-- EKRAN 3: FINAŁOWE PODIUM -->
+    <section id="host-podium" class="player-card hidden" style="text-align: center;">
+      <h1 style="font-size: 2rem; margin-bottom: 6px;">🏆 Wielki Finał Turnieju!</h1>
+      <p id="podium-subtitle" class="muted-text">Gratulacje dla wszystkich uczestników!</p>
+
+ <div id="podium-boxes" class="podium-wrap"></div>
+
+      <div style="max-width: 640px; margin: 20px auto; text-align: left; background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 16px;">
+        <h3 style="margin-top: 0;">📊 Pełna tabela wyników klasy</h3>
+        <div id="final-full-ranking" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="dashboard.html" class="btn-primary btn-host-back">⬅️ Wróć do Pulpitu Nauczyciela</a>
+      </div>
+    </section>
+  </main>
+
+    <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
+    const { onAuthStateChanged } = await import(fbBase + "firebase-auth.js");
+    const { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } = await import(fbBase + "firebase-firestore.js");
+
+    const SHAPES = ["▲", "◆", "●", "■"];
+
+    const loaderSec = document.getElementById("host-loader");
+    const lobbySec = document.getElementById("host-lobby");
+    const stageSec = document.getElementById("host-stage");
+    const podiumSec = document.getElementById("host-podium");
+
+    let roomPin = null;
+    let quizData = null;
+    let playersMap = {};
+    let currentQIdx = 0;
+    let roundState = "lobby";
+    let timerInterval = null;
+    let timeLimitSec = 20;
+    let roundEndsAtMs = 0;
+    let unsubPlayers = null;
+
+    function showLoaderError(title, desc) {
+      document.getElementById("host-loader-title").textContent = title;
+      document.getElementById("host-loader-desc").textContent = desc;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        showLoaderError("🔒 Wymagane logowanie", "Zaloguj się w swoim pulpicie, aby uruchomić grę na żywo dla klasy.");
+        return;
+      }
+
+      const quizId = new URLSearchParams(window.location.search).get("quizId");
+      if (!quizId) {
+        showLoaderError("❌ Brak wybranego quizu", "Uruchom grę przyciskiem „🎮 Gra na żywo” na kafelku wybranego quizu w pulpicie.");
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "quizzes", quizId));
+        if (!snap.exists()) {
+          showLoaderError("❌ Nie znaleziono quizu", "Wybrany quiz nie istnieje.");
+          return;
+        }
+        quizData = { id: snap.id, ...snap.data() };
+        const isFromProfil = new URLSearchParams(window.location.search).get("from") === "profil";
+        if (isFromProfil) {
+          const backProfileUrl = quizData.ownerUid
+            ? `profil.html?uid=${encodeURIComponent(quizData.ownerUid)}`
+            : "profil.html";
+          document.querySelectorAll(".btn-host-back").forEach((linkEl) => {
+            linkEl.href = backProfileUrl;
+            linkEl.textContent = "⬅️ Wróć do profilu";
+          });
+        }
+
+        if (!Array.isArray(quizData.pytania) || quizData.pytania.length === 0) {
+          showLoaderError("❌ Pusty quiz", "Ten quiz nie zawiera jeszcze pytań.");
+          return;
+        }
+
+        await createLiveRoom(user.uid);
+      } catch (err) {
+        showLoaderError("❌ Błąd uruchamiania pokoju", err.message);
+      }
+    });
+
+    async function createLiveRoom(hostUid) {
+      roomPin = String(Math.floor(100000 + Math.random() * 900000));
+      const roomRef = doc(db, "live_rooms", roomPin);
+
+      await setDoc(roomRef, {
+        pin: roomPin,
+        hostUid: hostUid,
+        quizId: quizData.id,
+        quizTitle: quizData.tytul,
+        status: "lobby",
+        currentQIndex: 0,
+        timeLimitSec: timeLimitSec,
+        questionStartedAtMs: 0,
+        createdAtMs: Date.now()
+      });
+
+      const joinUrl = "https://quiz-apex.pages.dev/live?pin="+roomPin;
+      document.getElementById("join-url-text").textContent = "quiz-apex.pages.dev/live";
+      
+      document.getElementById("lobby-pin-display").textContent = `${roomPin.slice(0, 3)} ${roomPin.slice(3)}`;
+      document.getElementById("lobby-quiz-title").textContent = `📘 ${quizData.tytul} (${quizData.pytania.length} pytań)`;
+
+      const qrApi = "https://api." + "qrserver.com" + "/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(joinUrl);
+      document.getElementById("lobby-qr-img").src = qrApi;
+
+      const topBadge = document.getElementById("host-room-badge");
+      topBadge.innerHTML = `PIN: <strong>${roomPin.slice(0, 3)} ${roomPin.slice(3)}</strong>`;
+      topBadge.classList.remove("hidden");
+
+      document.getElementById("btn-copy-join-link").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(joinUrl);
+          alert(`✅ Skopiowano link dołączenia dla uczniów:\n${joinUrl}`);
+        } catch (_) {
+          prompt("Skopiuj link dla uczniów:", joinUrl);
+        }
+      });
+
+      listenToPlayers();
+      loaderSec.classList.add("hidden");
+      lobbySec.classList.remove("hidden");
+    }
+
+    function listenToPlayers() {
+      if (unsubPlayers) unsubPlayers();
+      const playersCol = collection(db, "live_rooms", roomPin, "players");
+      unsubPlayers = onSnapshot(playersCol, (snap) => {
+        playersMap = {};
+        snap.forEach((pDoc) => {
+          playersMap[pDoc.id] = { id: pDoc.id, ...pDoc.data() };
+        });
+
+        renderLobbyPlayers();
+        updateAnsweredCounter();
+      });
+    }
+
+    function renderLobbyPlayers() {
+      const listEl = document.getElementById("lobby-players-list");
+      const countEl = document.getElementById("lobby-players-count");
+      const players = Object.values(playersMap);
+      countEl.textContent = players.length;
+
+      if (players.length === 0) {
+        listEl.innerHTML = `<span class="muted-text">Oczekiwanie na dołączenie pierwszych uczniów...</span>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      players.forEach((p) => {
+        const chip = document.createElement("span");
+        chip.className = "player-chip";
+        chip.title = "Kliknij, aby usunąć gracza";
+        chip.textContent = `👤 ${p.nick}`;
+        chip.addEventListener("click", async () => {
+          if (confirm(`Usunąć gracza „${p.nick}” z pokoju?`)) {
+            await deleteDoc(doc(db, "live_rooms", roomPin, "players", p.id));
+          }
+        });
+        listEl.appendChild(chip);
+      });
+    }
+
+    function updateAnsweredCounter() {
+      if (roundState !== "question") return;
+      const players = Object.values(playersMap);
+      const answered = players.filter((p) => Number(p.answeredQIndex) === currentQIdx).length;
+      document.getElementById("stage-answered-count").textContent = `${answered} / ${players.length}`;
+
+      if (players.length > 0 && answered >= players.length) {
+        revealCurrentRound();
+      }
+    }
+
+    document.getElementById("btn-start-live-game").addEventListener("click", async () => {
+      if (Object.keys(playersMap).length === 0) {
+        if (!confirm("W poczekalni nie ma jeszcze żadnego ucznia. Czy mimo to rozpocząć turniej (np. do testu)?")) return;
+      }
+      timeLimitSec = Number(document.getElementById("host-time-limit").value) || 20;
+      lobbySec.classList.add("hidden");
+      stageSec.classList.remove("hidden");
+      await startQuestionRound(0);
+    });
+
+    async function startQuestionRound(qIdx) {
+      clearInterval(timerInterval);
+      currentQIdx = qIdx;
+      roundState = "question";
+      const q = quizData.pytania[qIdx];
+      const total = quizData.pytania.length;
+      const nowMs = Date.now();
+      roundEndsAtMs = nowMs + timeLimitSec * 1000;
+
+      document.getElementById("stage-progress").textContent = `Pytanie ${qIdx + 1} / ${total}`;
+      document.getElementById("stage-question-text").textContent = q.pytanie;
+      document.getElementById("stage-explanation-box").classList.add("hidden");
+      document.getElementById("stage-leaderboard").classList.add("hidden");
+      document.getElementById("btn-reveal-now").classList.remove("hidden");
+      document.getElementById("btn-next-round").classList.add("hidden");
+
+      const optsGrid = document.getElementById("stage-options-grid");
+      optsGrid.innerHTML = (q.opcje || []).map((opt, idx) => `
+        <div class="k-tile k-${idx % 4}" data-opt-idx="${idx}">
+          <span><strong style="margin-right: 10px;">${SHAPES[idx % 4]}</strong> ${opt}</span>
+          <span class="k-stat" style="font-size: 0.92rem; opacity: 0.9;"></span>
+        </div>
+      `).join("");
+
+      updateAnsweredCounter();
+
+      await updateDoc(doc(db, "live_rooms", roomPin), {
+        status: "question",
+        currentQIndex: qIdx,
+        timeLimitSec: timeLimitSec,
+        questionStartedAtMs: nowMs,
+        correctIndex: -1
+      });
+
+      timerInterval = setInterval(() => {
+        const leftMs = Math.max(0, roundEndsAtMs - Date.now());
+        const leftSec = Math.ceil(leftMs / 1000);
+        const pct = Math.max(0, (leftMs / (timeLimitSec * 1000)) * 100);
+
+        document.getElementById("stage-timer-text").textContent = `${leftSec} s`;
+        document.getElementById("stage-timer-bar").style.width = `${pct}%`;
+
+        if (leftMs <= 0) {
+          revealCurrentRound();
+        }
+      }, 200);
+    }
+
+    document.getElementById("btn-reveal-now").addEventListener("click", revealCurrentRound);
+
+    async function revealCurrentRound() {
+      if (roundState !== "question") return;
+      roundState = "reveal";
+      clearInterval(timerInterval);
+
+      const q = quizData.pytania[currentQIdx];
+      const correctIdx = Number(q.poprawna) || 0;
+      const players = Object.values(playersMap);
+
+      const counts = new Array(10).fill(0);
+      players.forEach((p) => {
+        if (Number(p.answeredQIndex) === currentQIdx && typeof p.lastAnswerIdx === "number") {
+          counts[p.lastAnswerIdx] = (counts[p.lastAnswerIdx] || 0) + 1;
+        }
+      });
+
+      document.querySelectorAll("#stage-options-grid .k-tile").forEach((tile) => {
+        const idx = Number(tile.getAttribute("data-opt-idx"));
+        const statSpan = tile.querySelector(".k-stat");
+        if (statSpan) statSpan.textContent = `👤 ${counts[idx] || 0}`;
+
+        if (idx === correctIdx) {
+          tile.classList.add("k-winner");
+        } else {
+          tile.classList.add("k-dimmed");
+        }
+      });
+const fbBox = document.getElementById("stage-explanation-box");
+      fbBox.innerHTML = `✅ <strong>Prawidłowa odpowiedź:</strong> ${q.opcje[correctIdx]}. ${q.wyjasnienie || ""}`;
+      fbBox.classList.remove("hidden");
+
+      await updateDoc(doc(db, "live_rooms", roomPin), {
+        status: "reveal",
+        correctIndex: correctIdx
+      });
+
+      const sorted = [...players].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const lbRows = document.getElementById("stage-leaderboard-rows");
+      lbRows.innerHTML = sorted.slice(0, 5).map((p, idx) => `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #161b22; border-radius: 8px;">
+          <span><strong>#${idx + 1}</strong> &nbsp; ${p.nick} ${(p.streak || 0) >= 2 ? `<span style="color:#fbbf24; font-size:0.85rem;">🔥 x${p.streak}</span>` : ""}</span>
+          <strong style="color: #56d364;">${Number(p.score) || 0} pkt</strong>
+        </div>
+      `).join("");
+      document.getElementById("stage-leaderboard").classList.remove("hidden");
+
+      document.getElementById("btn-reveal-now").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-next-round");
+      nextBtn.textContent = currentQIdx + 1 < quizData.pytania.length ? "Następne pytanie ➡️" : "🏆 Pokaż Podium i Koniec Gry";
+      nextBtn.classList.remove("hidden");
+    }
+        document.getElementById("btn-next-round").addEventListener("click", async () => {
+      if (currentQIdx + 1 < quizData.pytania.length) {
+        await startQuestionRound(currentQIdx + 1);
+      } else {
+        await finishTournament();
+      }
+    });
+
+    async function finishTournament() {
+      roundState = "finished";
+      clearInterval(timerInterval);
+      await updateDoc(doc(db, "live_rooms", roomPin), { status: "finished" });
+
+      stageSec.classList.add("hidden");
+      podiumSec.classList.remove("hidden");
+
+      const sorted = Object.values(playersMap).sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const top3 = [sorted[1], sorted[0], sorted[2]];
+      const medals = ["🥈 2. Miejsce", "🥇 1. Miejsce", "🥉 3. Miejsce"];
+      const classes = ["podium-2", "podium-1", "podium-3"];
+
+      document.getElementById("podium-boxes").innerHTML = top3.map((p, i) => {
+        if (!p) return "";
+        return `
+          <div class="podium-col ${classes[i]}">
+            <div style="font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">${medals[i]}</div>
+            <div style="font-size: 1.45rem; font-weight: 900; color: #ffffff; margin: 10px 0;">${p.nick}</div>
+            <div style="font-size: 1.2rem; font-weight: 800; color: #56d364;">${Number(p.score) || 0} pkt</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("final-full-ranking").innerHTML = sorted.map((p, idx) => `
+        <div style="display: flex; justify-content: space-between; padding: 8px 12px; background: #161b22; border-radius: 8px;">
+          <span><strong>${idx + 1}.</strong> ${p.nick}</span>
+          <strong style="color: #56d364;">${Number(p.score) || 0} pkt</strong>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>

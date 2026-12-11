@@ -9,9 +9,10 @@ export const APEX_CONFIG = {
   FREE_MAX_PHOTOS: 2,          // Maks. liczba zdjęć w wersji darmowej i dla gościa
   PRO_MAX_PHOTOS: 10,          // Maks. liczba zdjęć w planach płatnych / PRO
   MAX_SINGLE_FILE_KB: 400,     // Maks. waga pojedynczego zdjęcia po kompresji (KB)
-  MAX_TOTAL_BATCH_MB: 2,       // Maks. łączna waga całej paczki zdjęć (MB)
+  MAX_TOTAL_BATCH_MB: 2,       // Maks. łączna waga paczki w wersji darmowej (MB)
+  PRO_MAX_BATCH_MB: 5,       // <-- DOPISZ TĘ LINIJKĘ (maks. waga paczki dla PRO/płatnych w MB)
   TARGET_WIDTH_PX: 1024,       // Szerokość skalowania w przeglądarce (czytelny druk)
-  JPEG_QUALITY: 0.78,          // Jakość kompresji JPEG (0.1 - 1.0)
+
 
   // 3. Cennik (gotowy do podpięcia pod dynamiczne etykiety w przyszłości)
   PRICING: {
@@ -107,12 +108,14 @@ export async function compressImagesBatch(fileList, isPro = false) {
     });
   }
 
+  const maxBatchMB = isPro ? (APEX_CONFIG.PRO_MAX_BATCH_MB || 4.5) : APEX_CONFIG.MAX_TOTAL_BATCH_MB;
   const totalMB = +(totalBytes / (1024 * 1024)).toFixed(2);
-  if (totalMB > APEX_CONFIG.MAX_TOTAL_BATCH_MB) {
+  if (totalMB > maxBatchMB) {
     throw new Error(
-      `Łączna waga paczki wynosi ${totalMB} MB (maksymalny limit to ${APEX_CONFIG.MAX_TOTAL_BATCH_MB} MB). Zmniejsz liczbę zdjęć.`
+      `Łączna waga paczki wynosi ${totalMB} MB (maksymalny limit w Twoim pakiecie to ${maxBatchMB} MB). Zmniejsz liczbę zdjęć.`
     );
   }
+
 
   return { images: results, totalMB };
 }
@@ -125,26 +128,45 @@ function resizeSingleImage(file) {
       const img = new Image();
       img.onerror = () => reject(new Error("Uszkodzony plik obrazu."));
       img.onload = () => {
-        const scale = Math.min(1, APEX_CONFIG.TARGET_WIDTH_PX / img.width);
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
+        const maxBytes = (APEX_CONFIG.MAX_SINGLE_FILE_KB || 500) * 1024;
+        const steps = [
+          { width: APEX_CONFIG.TARGET_WIDTH_PX || 1024, quality: APEX_CONFIG.JPEG_QUALITY || 0.78 },
+          { width: APEX_CONFIG.TARGET_WIDTH_PX || 1024, quality: 0.65 },
+          { width: 880, quality: 0.62 },
+          { width: 780, quality: 0.55 }
+        ];
 
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
+        let bestResult = null;
 
-        const dataUrl = canvas.toDataURL("image/jpeg", APEX_CONFIG.JPEG_QUALITY);
-        const base64 = dataUrl.split(",")[1];
-        const bytes = Math.round((base64.length * 3) / 4);
-        resolve({ base64, bytes });
+        for (const step of steps) {
+          const scale = Math.min(1, step.width / img.width);
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", step.quality);
+          const base64 = dataUrl.split(",")[1];
+          const bytes = Math.round((base64.length * 3) / 4);
+          bestResult = { base64, bytes };
+
+          if (bytes <= maxBytes) {
+            break; // Udało się zmieścić w limicie!
+          }
+        }
+
+        resolve(bestResult);
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   });
 }
+
 // Wysyłka bezpiecznego formularza płatności do HotPay (BLIK / Przelewy)
 export function submitHotPayCheckout(planKey, user) {
   const cfg = APEX_CONFIG.HOTPAY;

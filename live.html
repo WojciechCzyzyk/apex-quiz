@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dołącz do Gry — APEX Live</title>
+  <link rel="icon" type="image/png" href="favicon_apex_quiz.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <!-- Google Analytics 4 (APEX Quiz) -->
+  <script>
+    (function() {
+      var gaId = "G-8ZZ8DQK28Y";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www." + "googletagmanager.com" + "/gtag/js?id=" + gaId;
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    })();
+  </script>
+
+  <style>
+    .pad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .pad-btn {
+      border: none;
+      border-radius: 16px;
+      min-height: 115px;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .pad-btn:active { transform: scale(0.96); }
+    .pad-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pad-0 { background: #dc2626; }
+    .pad-1 { background: #2563eb; }
+    .pad-2 { background: #d97706; }
+    .pad-3 { background: #16a34a; }
+    .pad-shape { font-size: 2rem; line-height: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="dash-topbar" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+    <a href="index.html" class="brand-link">⚡ APEX <span>Live</span></a>
+    <span id="player-hud-score" class="badge-beta hidden" style="background: rgba(86,211,100,0.16); color: #56d364; border: 1px solid #56d364; font-size: 0.95rem;">
+      0 pkt
+    </span>
+  </header>
+
+  <main class="dash-container" style="max-width: 560px;">
+    <!-- EKRAN 1: WPISANIE PIN I NICKU -->
+    <section id="join-card" class="auth-card">
+      <div class="auth-header">
+        <h1>🎮 Dołącz do Turnieju Klasowego</h1>
+        <p>Wpisz 6-cyfrowy kod PIN z tablicy oraz swoje imię lub nick (bez zakładania konta).</p>
+      </div>
+
+      <form id="live-join-form" class="auth-form">
+        <div class="form-group">
+          <label for="input-room-pin">Kod PIN pokoju (6 cyfr) *</label>
+          <input type="text" id="input-room-pin" inputmode="numeric" maxlength="7" placeholder="np. 482910" required style="font-size: 1.4rem; font-weight: 800; letter-spacing: 4px; text-align: center;">
+        </div>
+        <div class="form-group">
+          <label for="input-player-nick">Twoje imię lub nick *</label>
+          <input type="text" id="input-player-nick" maxlength="20" placeholder="np. Bartek, Zuzia" required>
+        </div>
+        <button type="submit" id="btn-join-room" class="btn-primary btn-full" style="font-size: 1.08rem; padding: 13px;">
+          🚀 Wchodzę do gry!
+        </button>
+      </form>
+      <p id="join-error-box" class="error-box hidden"></p>
+    </section>
+
+    <!-- EKRAN 2: POCZEKALNIA UCZNIA -->
+    <section id="wait-card" class="auth-card hidden" style="text-align: center;">
+      <h2>✅ Jesteś w grze, <span id="wait-nick-label" style="color: #56d364;">Graczu</span>!</h2>
+      <p class="muted-text">Spójrz na tablicę multimedialną — gra wystartuje za chwilę.</p>
+      <div style="margin-top: 16px; font-size: 2.2rem;">⏳</div>
+    </section>
+
+    <!-- EKRAN 3: KONTROLER ODPOWIEDZI (4 KOLOROWE PRZYCISKI) -->
+    <section id="controller-card" class="player-card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span id="ctrl-q-badge" class="badge-beta">Pytanie 1</span>
+        <span id="ctrl-nick-badge" class="muted-text" style="font-size: 0.88rem;">👤 Nick</span>
+      </div>
+      <p id="ctrl-q-title" style="font-weight: 700; font-size: 1.05rem; margin: 10px 0 6px;">Wybierz odpowiedź:</p>
+
+      <div id="ctrl-pad-grid" class="pad-grid"></div>
+
+      <div id="ctrl-status-box" class="hidden" style="text-align: center; padding: 24px 14px; margin-top: 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 14px;">
+        <div id="ctrl-status-icon" style="font-size: 2.5rem; margin-bottom: 8px;">🔒</div>
+        <h3 id="ctrl-status-title" style="margin: 0 0 6px;">Odpowiedź wysłana!</h3>
+        <p id="ctrl-status-desc" class="muted-text" style="margin: 0;">Czekamy na resztę klasy...</p>
+      </div>
+    </section>
+
+    <!-- EKRAN 4: KONIEC TURNIEJU UCZNIA -->
+    <section id="end-card" class="auth-card hidden" style="text-align: center;">
+      <h2>🏆 Koniec Turnieju!</h2>
+      <p id="end-place-text" style="font-size: 1.5rem; font-weight: 900; color: #fbbf24; margin: 10px 0;">Twoje miejsce: #1</p>
+      <p id="end-score-text" style="font-size: 1.25rem; font-weight: 800; color: #56d364;">0 pkt</p>
+      <p class="muted-text" style="margin: 12px 0 18px;">Chcesz potrenować sam przed sprawdzianem i wygenerować własny quiz ze zdjęcia podręcznika?</p>
+      <a href="index.html" class="btn-primary btn-full">✨ Stwórz własny quiz za 0 zł →</a>
+    </section>
+  </main>
+    <script type="module">
+    import { db } from "./firebase-config.js";
+    const fbBase = "https://www." + "gstatic.com" + "/firebasejs/13.4.0/";
+    const { doc, getDoc, setDoc, updateDoc, collection, getDocs, onSnapshot } = await import(fbBase + "firebase-firestore.js");
+
+    const SHAPES = ["▲", "◆", "●", "■"];
+
+    const joinCard = document.getElementById("join-card");
+    const waitCard = document.getElementById("wait-card");
+    const ctrlCard = document.getElementById("controller-card");
+    const endCard = document.getElementById("end-card");
+    const errBox = document.getElementById("join-error-box");
+
+    let activePin = "";
+    let playerId = "";
+    let playerNick = "";
+    let currentScore = 0;
+    let currentStreak = 0;
+    let cachedQuestions = [];
+    let lastRenderedQ = -1;
+    let lastShownRevealQ = -1;
+    let chosenOptionIdx = -1;
+    let chosenQIdx = -1;
+    let chosenAtMs = 0;
+
+    // Automatyczne wpisanie PIN-u jeśli uczeń zeskanował kod QR
+    const urlPin = new URLSearchParams(window.location.search).get("pin");
+    if (urlPin) {
+      document.getElementById("input-room-pin").value = urlPin.replace(/\D/g, "").slice(0, 6);
+    }
+
+    function showJoinErr(msg) {
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
+    }
+
+    document.getElementById("live-join-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+
+      const rawPin = document.getElementById("input-room-pin").value.replace(/\D/g, "");
+      const nick = document.getElementById("input-player-nick").value.trim();
+
+      if (rawPin.length !== 6) {
+        showJoinErr("Wpisz poprawny, 6-cyfrowy kod PIN pokoju.");
+        return;
+      }
+      if (!nick) {
+        showJoinErr("Wpisz swoje imię lub nick.");
+        return;
+      }
+
+      const btn = document.getElementById("btn-join-room");
+      btn.disabled = true;
+      btn.textContent = "⏳ Łączę z pokojem...";
+
+      try {
+        const roomSnap = await getDoc(doc(db, "live_rooms", rawPin));
+        if (!roomSnap.exists()) {
+          showJoinErr("❌ Nie znaleziono pokoju o takim kodzie PIN. Sprawdź tablicę!");
+          return;
+        }
+        const roomData = roomSnap.data();
+        if (roomData.status === "finished") {
+          showJoinErr("⚠️ Ten turniej już się zakończył.");
+          return;
+        }
+
+        // Pobieramy pytania quizu, aby wyświetlać treść opcji także na telefonie ucznia
+        const quizSnap = await getDoc(doc(db, "quizzes", roomData.quizId));
+        if (quizSnap.exists() && Array.isArray(quizSnap.data().pytania)) {
+          cachedQuestions = quizSnap.data().pytania;
+        }
+
+        activePin = rawPin;
+        playerNick = nick;
+        playerId = `p_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+
+        await setDoc(doc(db, "live_rooms", activePin, "players", playerId), {
+          nick: playerNick,
+          score: 0,
+          streak: 0,
+          answeredQIndex: -1,
+          lastAnswerIdx: -1,
+          joinedAtMs: Date.now()
+        });
+
+        document.getElementById("wait-nick-label").textContent = playerNick;
+        document.getElementById("ctrl-nick-badge").textContent = `👤 ${playerNick}`;
+        document.getElementById("player-hud-score").classList.remove("hidden");
+
+        joinCard.classList.add("hidden");
+        waitCard.classList.remove("hidden");
+        subscribeToRoom();
+      } catch (err) {
+        showJoinErr("❌ Błąd połączenia: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Wchodzę do gry!";
+      }
+    });
+
+    function subscribeToRoom() {
+      onSnapshot(doc(db, "live_rooms", activePin), async (snap) => {
+        if (!snap.exists()) return;
+        const room = snap.data();
+
+        if (room.status === "question") {
+          waitCard.classList.add("hidden");
+          endCard.classList.add("hidden");
+          ctrlCard.classList.remove("hidden");
+
+          const qIdx = Number(room.currentQIndex) || 0;
+          if (lastRenderedQ !== qIdx) {
+            lastRenderedQ = qIdx;
+            chosenOptionIdx = -1;
+            chosenQIdx = -1;
+            renderAnswerPad(qIdx);
+          }
+        } else if (room.status === "reveal") {
+          const qIdx = Number(room.currentQIndex) || 0;
+          if (lastShownRevealQ !== qIdx) {
+            lastShownRevealQ = qIdx;
+            await evaluateAndShowRoundResult(room, qIdx);
+          }
+        } else if (room.status === "finished") {
+          await showFinalPlayerScreen();
+        }
+      });
+    }
+
+    function renderAnswerPad(qIdx) {
+      const padGrid = document.getElementById("ctrl-pad-grid");
+      const statusBox = document.getElementById("ctrl-status-box");
+      const qObj = cachedQuestions[qIdx];
+
+      document.getElementById("ctrl-q-badge").textContent = `Pytanie ${qIdx + 1} / ${cachedQuestions.length || "?"}`;
+      document.getElementById("ctrl-q-title").textContent = qObj ? qObj.pytanie : "Spójrz na tablicę i wybierz kolor:";
+
+      statusBox.classList.add("hidden");
+      padGrid.classList.remove("hidden");
+
+      const opts = qObj && Array.isArray(qObj.opcje) ? qObj.opcje : ["Opcja A", "Opcja B", "Opcja C", "Opcja D"];
+      padGrid.innerHTML = opts.map((optText, idx) => `
+        <button type="button" class="pad-btn pad-${idx % 4}" data-idx="${idx}">
+          <span class="pad-shape">${SHAPES[idx % 4]}</span>
+          <span>${optText}</span>
+        </button>
+      `).join("");
+
+      padGrid.querySelectorAll(".pad-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (chosenQIdx === qIdx) return;
+          chosenOptionIdx = Number(btn.getAttribute("data-idx"));
+          chosenQIdx = qIdx;
+          chosenAtMs = Date.now();
+
+          padGrid.classList.add("hidden");
+          document.getElementById("ctrl-status-icon").textContent = "🔒";
+          document.getElementById("ctrl-status-title").textContent = "Odpowiedź zapisana!";
+          document.getElementById("ctrl-status-desc").textContent = "Czekamy, aż reszta klasy kliknie...";
+          statusBox.classList.remove("hidden");
+
+          await updateDoc(doc(db, "live_rooms", activePin, "players", playerId), {
+            answeredQIndex: qIdx,
+            lastAnswerIdx: chosenOptionIdx,
+            answeredAtMs: chosenAtMs
+          });
+        });
+      });
+    }
+
+    async function evaluateAndShowRoundResult(room, qIdx) {
+      const padGrid = document.getElementById("ctrl-pad-grid");
+      const statusBox = document.getElementById("ctrl-status-box");
+      padGrid.classList.add("hidden");
+      statusBox.classList.remove("hidden");
+
+      const correctIdx = Number(room.correctIndex);
+      const isCorrect = chosenQIdx === qIdx && chosenOptionIdx === correctIdx;
+
+      if (isCorrect) {
+        const limitMs = (Number(room.timeLimitSec) || 20) * 1000;
+        const elapsedMs = Math.max(0, chosenAtMs - (Number(room.questionStartedAtMs) || chosenAtMs));
+        const ratio = Math.min(1, elapsedMs / limitMs);
+        const speedPts = Math.round(1000 * (1 - ratio / 2)); // 500 - 1000 pkt za szybkość
+        currentStreak += 1;
+        const streakBonus = currentStreak >= 2 ? 100 : 0;
+        const totalEarned = speedPts + streakBonus;
+
+        currentScore += totalEarned;
+        document.getElementById("player-hud-score").textContent = `${currentScore} pkt`;
+
+        document.getElementById("ctrl-status-icon").textContent = "🎉";
+        document.getElementById("ctrl-status-title").textContent = `Brawo! +${totalEarned} pkt`;
+        document.getElementById("ctrl-status-desc").textContent =
+          currentStreak >= 2 ? `Seria poprawnych odpowiedzi: 🔥 x${currentStreak}!` : "Świetny refleks! Czekaj na kolejne pytanie.";
+
+        await updateDoc(doc(db, "live_rooms", activePin, "players", playerId), {
+          score: currentScore,
+          streak: currentStreak
+        });
+      } else {
+        currentStreak = 0;
+        document.getElementById("ctrl-status-icon").textContent = chosenQIdx === qIdx ? "❌" : "⏰";
+        document.getElementById("ctrl-status-title").textContent = chosenQIdx === qIdx ? "Tym razem pudło (0 pkt)" : "Koniec czasu (0 pkt)";
+        document.getElementById("ctrl-status-desc").textContent = "Spójrz na wyjaśnienie na tablicy — odbijesz w następnym pytaniu!";
+
+        await updateDoc(doc(db, "live_rooms", activePin, "players", playerId), {
+          streak: 0
+        });
+      }
+    }
+
+    async function showFinalPlayerScreen() {
+      ctrlCard.classList.add("hidden");
+      waitCard.classList.add("hidden");
+      endCard.classList.remove("hidden");
+
+      document.getElementById("end-score-text").textContent = `Twój wynik: ${currentScore} pkt`;
+
+      try {
+        const snap = await getDocs(collection(db, "live_rooms", activePin, "players"));
+        const all = [];
+        snap.forEach((d) => all.push({ id: d.id, ...d.data() }));
+        all.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+        const myRank = all.findIndex((p) => p.id === playerId) + 1;
+        document.getElementById("end-place-text").textContent = myRank > 0
+          ? `🏅 Twoje miejsce w klasie: #${myRank} z ${all.length}`
+          : "🏅 Turniej zakończony!";
+      } catch (_) {}
+    }
+  </script>
+</body>
+</html>

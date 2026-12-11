@@ -8,6 +8,24 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dashboard.css">
+
+<!-- Google Analytics 4 (APEX Quiz) --> <!-- <-- DOPISZ OD TEGO MIEJSCA -->
+  <script>
+    (function() {
+      var gaId = "G-8ZZ8DQK28Y";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www." + "googletagmanager.com" + "/gtag/js?id=" + gaId;
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", gaId);
+    })();
+  </script>
+
+  
 </head>
 <body>
 
@@ -98,13 +116,27 @@
         </div>
       </div>
 
+  <!-- PODGLĄD NA ŻYWO WIZYTÓWKI PUBLICZNEJ (ZDJĘCIE + OPIS) -->
+      <section id="dash-bio-preview" class="hidden" style="background: linear-gradient(135deg, #161b22 0%, #0d1117 100%); border: 1px solid #30363d; border-left: 4px solid #38bdf8; border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <img id="dash-bio-img" src="" alt="Zdjęcie wizytówki" class="hidden" style="width: 110px; height: 110px; object-fit: cover; border-radius: 10px; border: 2px solid #38bdf8; flex-shrink: 0;">
+        <div style="flex: 1; min-width: 220px;">
+          <div style="font-size: 0.78rem; color: #38bdf8; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🌐 Podgląd wizytówki na Twojej stronie publicznej</div>
+          <p id="dash-bio-text" style="margin: 0; color: #e6edf3; font-size: 0.96rem; line-height: 1.5; white-space: pre-line;"></p>
+        </div>
+      </section>
 
-
-      
-         <!-- Pasek narzędzi i filtrów -->
+    <!-------------------- Pasek narzędzi i filtrów --------------------------------->
       <div class="toolbar">
         <h3>📚 Twoje Trenerzy Nauki i Ściągawki</h3>
-    
+        <div class="toolbar-actions"> 
+          <button id="btn-copy-public-profile" class="btn-secondary" type="button" style="border-color: #38bdf8; color: #38bdf8;" 
+            title="Skopiuj stały link do Twojej publicznej biblioteki quizów">
+            🔗 Skopiuj link do mojej strony
+          </button>
+          <button id="btn-open-public-profile" class="btn-ghost" type="button" title="Zobacz, jak wygląda Twoja publiczna strona quizów">
+            🌐 Podgląd strony
+          </button>
+        </div> 
       </div>
 
       <!-- WBUDOWANY GENERATOR QUIZU WEWNĄTRZ PULPITU -->
@@ -228,29 +260,44 @@
           <h3>🎨 Twój Nick i Awatar</h3>
           <button id="btn-close-profile-modal" class="btn-ghost" type="button">✖</button>
         </div>
-        <form id="profile-edit-form" style="padding: 16px;">
+                <form id="profile-edit-form" style="padding: 16px;">
           <div class="form-group">
             <label for="edit-nickname">Twój nick lub imię (wyświetlane na pasku)</label>
             <input type="text" id="edit-nickname" placeholder="np. Bartek, Zuzia, wczyzyk" maxlength="24" required>
           </div>
 
-          <div class="form-group" style="margin-top: 14px;">
+          <div class="form-group" style="margin-top: 12px;">
             <label>Wybierz swój awatar</label>
             <div id="avatar-picker" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px;">
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦊" style="font-size: 1.5rem; padding: 10px;">🦊</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🐱" style="font-size: 1.5rem; padding: 10px;">🐱</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦄" style="font-size: 1.5rem; padding: 10px;">🦄</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🚀" style="font-size: 1.5rem; padding: 10px;">🚀</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦉" style="font-size: 1.5rem; padding: 10px;">🦉</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🤖" style="font-size: 1.5rem; padding: 10px;">🤖</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="👑" style="font-size: 1.5rem; padding: 10px;">👑</button>
-              <button type="button" class="btn-secondary avatar-choice" data-avatar="🎮" style="font-size: 1.5rem; padding: 10px;">🎮</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦊" style="font-size: 1.5rem; padding: 8px;">🦊</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🐱" style="font-size: 1.5rem; padding: 8px;">🐱</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦄" style="font-size: 1.5rem; padding: 8px;">🦄</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🚀" style="font-size: 1.5rem; padding: 8px;">🚀</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🦉" style="font-size: 1.5rem; padding: 8px;">🦉</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🤖" style="font-size: 1.5rem; padding: 8px;">🤖</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="👑" style="font-size: 1.5rem; padding: 8px;">👑</button>
+              <button type="button" class="btn-secondary avatar-choice" data-avatar="🎮" style="font-size: 1.5rem; padding: 8px;">🎮</button>
             </div>
             <input type="hidden" id="edit-avatar" value="🦊">
           </div>
 
-          <button type="submit" class="btn-primary btn-full" style="margin-top: 18px;">💾 Zapisz zmiany</button>
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="edit-bio-text">Opis / powitanie na Twojej stronie publicznej (opcjonalnie)</label>
+            <textarea id="edit-bio-text" rows="3" maxlength="500" placeholder="Np. Cześć! Tu Bartek — wrzucam tu moje quizy i ściągawki przed sprawdzianami z biologii i geografii."></textarea>
+          </div>
+
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="edit-bio-photo">Zdjęcie lub grafika do wizytówki (opcjonalnie)</label>
+            <input type="file" id="edit-bio-photo" accept="image/*" style="padding: 8px; background: #0d1117; border: 1px dashed #38bdf8; border-radius: 8px; width: 100%; color: #e6edf3; font-size: 0.85rem;">
+            <div id="edit-bio-photo-preview-wrap" class="hidden" style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+              <img id="edit-bio-photo-preview" src="" alt="Podgląd zdjęcia" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #38bdf8;">
+              <button type="button" id="btn-remove-bio-photo" class="btn-ghost" style="color: #f87171; font-size: 0.84rem; padding: 6px 10px;">🗑️ Usuń zdjęcie</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-save-profile" class="btn-primary btn-full" style="margin-top: 16px;">💾 Zapisz profil i wizytówkę</button>
         </form>
+
       </div>
     </div>
 

@@ -41,6 +41,8 @@ let userQuizzes = [];
 let activeQuiz = null;
 let currentQIndex = 0;
 let score = 0;
+let baseQuizForRestart = null; 
+let wrongQuestions = [];       
 
 function showError(msg) {
   authError.textContent = msg;
@@ -216,6 +218,7 @@ async function ensureUserProfile(user) {
     if (data.avatar) {
       document.getElementById("topbar-avatar").textContent = data.avatar;
     }
+    renderDashboardBioPreview(data.bio_text || "", data.bio_photo || "");
   }
 
   currentUserPlan = currentPlan;
@@ -236,16 +239,16 @@ async function loadUserQuizzes(uid) {
   const snapshot = await getDocs(q);
   userQuizzes = [];
 
-   snapshot.forEach((docSnap) => {
+  snapshot.forEach((docSnap) => {
     userQuizzes.push({ id: docSnap.id, ...docSnap.data() });
   });
 
   userQuizzes.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
   renderQuizzesGrid();
 }
-//------------------------renderQuizzesGrid-------------------------------------------------
 
- function renderQuizzesGrid() {
+//------------------------renderQuizzesGrid-------------------------------------------------
+function renderQuizzesGrid() {
   quizzesCountEl.textContent = userQuizzes.length;
   quizzesGrid.innerHTML = "";
 
@@ -262,6 +265,7 @@ async function loadUserQuizzes(uid) {
 
     const remainingDeletes = Math.max(0, FREE_DELETE_LIMIT - freeDeletesUsed);
     const canDelete = currentUserPlan !== "free" || remainingDeletes > 0;
+    const isPublicChecked = quiz.isPublic === true ? "checked" : ""; // <-- DOPISZ TĘ LINIJKĘ
 
     tile.innerHTML = `
       <div>
@@ -271,22 +275,83 @@ async function loadUserQuizzes(uid) {
         </div>
         <h4>${quiz.tytul}</h4>
         <p class="muted-text">${quiz.opis || "Interaktywny trener przed sprawdzianem + ściągawka A4."}</p>
+        <label style="display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 10px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; cursor: pointer; font-size: 0.84rem; color: #e0f2fe;">
+          <input type="checkbox" class="chk-public-quiz" ${isPublicChecked} style="width: 16px; height: 16px; accent-color: #38bdf8; cursor: pointer;">
+          <span>🌐 Widoczny na mojej stronie publicznej</span>
+        </label>
       </div>
       <div class="quiz-tile-actions">
         <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
+        <button class="btn-primary btn-live-host" type="button" style="background: #2563eb; border-color: #3b82f6;" title="Otwórz turniej klasowy na żywo (PIN + QR)">🎮 Gra na żywo</button>
+        <button class="btn-secondary btn-share" type="button" title="Skopiuj link do wysłania kolegom z klasy">📤 Udostępnij</button>
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
         <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
         <button class="btn-secondary btn-key-pdf" type="button">🔑 Klucz PDF</button>
+        <button class="btn-secondary btn-shuffle" type="button" title="Zmienia układ A/B/C/D i aktualizuje klucz">🔀 Przetasuj odpowiedzi i klucze</button>
+        <button class="btn-secondary btn-variant" type="button" title="Generuje nowy zestaw pytań do tego samego tematu">🔄 Kolejna wersja</button>
         ${canDelete ? `<button class="btn-ghost btn-del" type="button" title="Usuń quiz" style="color:#f87171; padding:8px 10px;">🗑️</button>` : ""}
       </div>
-
     `;
-
+     
+    const publicChk = tile.querySelector(".chk-public-quiz");
+    if (publicChk) {
+      publicChk.addEventListener("change", async () => {
+        const newState = publicChk.checked;
+        try {
+          await setDoc(doc(db, "quizzes", quiz.id), { isPublic: newState }, { merge: true });
+          quiz.isPublic = newState;
+        } catch (err) {
+          publicChk.checked = !newState;
+          alert("Nie udało się zmienić widoczności quizu: " + err.message);
+        }
+      });
+    }
     tile.querySelector(".btn-play").addEventListener("click", () => startQuiz(quiz));
+    tile.querySelector(".btn-live-host").addEventListener("click", () => {
+      window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
+    });
     tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
     tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
     tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
 
+    tile.querySelector(".btn-share").addEventListener("click", async () => {
+      const shareUrl = new URL(`quiz.html?id=${encodeURIComponent(quiz.id)}`, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert(`✅ Link do quizu został skopiowany do schowka!\n\nMożesz go teraz wkleić kolegom z klasy (Messenger, WhatsApp, Discord):\n${shareUrl}`);
+      } catch (_) {
+        prompt("Skopiuj poniższy link i wyślij kolegom z klasy:", shareUrl);
+      }
+
+      if (navigator.share) {
+        navigator.share({
+          title: quiz.tytul,
+          text: `Sprawdź swój wynik w quizie: ${quiz.tytul}`,
+          url: shareUrl
+        }).catch(() => {});
+      }
+    });
+
+    tile.querySelector(".btn-shuffle").addEventListener("click", async () => {
+      const ok = confirm(
+        `Czy przetasować kolejność odpowiedzi (A/B/C/D) w quizie „${quiz.tytul}”?\n\n⚠️ UWAGA: Spowoduje to utworzenie nowego układu odpowiedzi dla gry oraz wydruków Test PDF i Klucz PDF.\nJeśli wydrukowałeś już wcześniej sam Test PDF, wygeneruj najpierw do niego stary Klucz PDF!`
+      );
+      if (!ok) return;
+
+      try {
+        const shuffled = shuffleQuizQuestions(quiz.pytania);
+        await setDoc(doc(db, "quizzes", quiz.id), { pytania: shuffled }, { merge: true });
+        await loadUserQuizzes(currentUser.uid);
+        alert("✅ Gotowe! Kolejność odpowiedzi i dopasowany Klucz PDF zostały zaktualizowane.");
+      } catch (err) {
+        alert("Nie udało się przetasować odpowiedzi: " + err.message);
+      }
+    });
+
+    const variantBtn = tile.querySelector(".btn-variant");
+    if (variantBtn) {
+      variantBtn.addEventListener("click", () => generateAlternativeVariant(quiz, variantBtn));
+    }
 
     const delBtn = tile.querySelector(".btn-del");
     if (delBtn) {
@@ -320,6 +385,99 @@ async function loadUserQuizzes(uid) {
     quizzesGrid.appendChild(tile);
   });
 }
+
+
+
+// GENERATOR ALTERNATYWNEGO ZESTAWU PYTAŃ (WERSJA v2 / v3) DO ISTNIEJĄCEGO QUIZU // <-- DOPISZ OD TEGO MIEJSCA
+async function generateAlternativeVariant(quiz, btnEl) {
+  if (!currentUser) return;
+
+  if (currentUserPlan === "free") {
+    alert("🔒 Generowanie alternatywnych zestawów pytań (Wersja v2 / Grupa B) jest dostępne w pakietach bez limitu (Miesięczny 9,90 zł, Rok Szkolny 49,90 zł lub Konto PRO).");
+    return;
+  }
+
+  const userHint = prompt(
+    `🔄 Generowanie nowego, alternatywnego zestawu pytań do testu:\n„${quiz.tytul}”\n\nWpisz opcjonalną wskazówkę dla AI (np. „użyj innych liczb w zadaniach”, „trudniejsze pytania i zaprzeczenia”, „inne przykłady z tego działu”) lub kliknij OK, aby AI samo przygotowało nowy wariant:`,
+    ""
+  );
+  if (userHint === null) return; // Użytkownik kliknął Anuluj
+
+  const origText = btnEl.textContent;
+  btnEl.disabled = true;
+  btnEl.textContent = "⏳ Tworzę nowy wariant...";
+
+  try {
+    const cleanBaseTitle = String(quiz.tytul || "Quiz").replace(/\s*\(v\d+\)\s*$/i, "").trim();
+    const existingVersions = userQuizzes.filter((q) =>
+      String(q.tytul || "").startsWith(cleanBaseTitle)
+    ).length;
+    const nextVersion = Math.max(2, existingVersions + 1);
+
+    const oldQuestionsList = (Array.isArray(quiz.pytania) ? quiz.pytania : [])
+      .map((q, i) => `${i + 1}. ${q.pytanie}`)
+      .join("\n");
+
+    const plainNotes = String(quiz.sciagawka_html || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 1800);
+
+    const hintInstruction = userHint.trim()
+      ? `DODATKOWA WSKAZÓWKA UŻYTKOWNIKA: ${userHint.trim()}.`
+      : "Ułóż inne przykłady, inne liczby, inne sformułowania lub pytania odwrócone/zaprzeczone z tego samego zakresu.";
+
+    const combinedScope = [
+      `ZADANIE SPECJALNE — ALTERNATYWNY ZESTAW PYtań (WARIANT ${nextVersion} / GRUPA B) DO TEMATU: "${cleanBaseTitle}".`,
+      hintInstruction,
+      plainNotes ? `MATERIAŁ ŹRÓDŁOWY (ŚCIĄGAWKA): ${plainNotes}` : "",
+      oldQuestionsList ? `ZAKAZ POWTARZANIA — PONIŻSZE PYTANIA JUŻ BYŁY W WERSJI 1 (NIE POWIELAJ ICH 1:1):\n${oldQuestionsList}` : ""
+    ].filter(Boolean).join("\n\n");
+
+    const countLabel = Array.isArray(quiz.pytania) && quiz.pytania.length > 0
+      ? `${quiz.pytania.length} pytań`
+      : "Auto (AI dobierze pod materiał)";
+
+    const payload = {
+      projekt: "APEX_Quiz_Kreator",
+      tryb_wejscia: "Wariant alternatywny v2",
+      imie_dziecka: document.getElementById("topbar-username")?.textContent.trim() || "Ucznia",
+      klasa: quiz.klasa || "Szkoła podstawowa (klasy 4–8)",
+      przedmiot: quiz.przedmiot || "Przedmiot",
+      liczba_pytan: countLabel,
+      pakiet: currentUserPlan,
+      email: currentUser.email,
+      zakres_tematu: combinedScope
+    };
+
+    const parsed = await fetchQuizWithRetry(
+      dashForm.action,
+      payload,
+      (msg) => { btnEl.textContent = msg; }
+    );
+
+    await addDoc(collection(db, "quizzes"), {
+      ownerUid: currentUser.uid,
+      tytul: `${cleanBaseTitle} (v${nextVersion})`,
+      przedmiot: parsed.przedmiot || quiz.przedmiot || "Ogólny",
+      klasa: parsed.klasa || quiz.klasa || "4-6",
+      opis: parsed.opis || quiz.opis || "",
+      createdAtMs: Date.now(),
+      pytania: shuffleQuizQuestions(parsed.pytania),
+      sciagawka_html: parsed.sciagawka_html || quiz.sciagawka_html || ""
+    });
+
+    await loadUserQuizzes(currentUser.uid);
+    alert(`✅ Gotowe! Utworzono nowy zestaw pytań: „${cleanBaseTitle} (v${nextVersion})”.`);
+  } catch (err) {
+    alert("❌ Nie udało się wygenerować alternatywnego zestawu: " + err.message);
+  } finally {
+    btnEl.disabled = false;
+    btnEl.textContent = origText;
+  }
+}
+ 
 // 8. OBSŁUGA PRZYCISKÓW ZAKUPU PAKIETÓW (HOTPAY)
 document.querySelectorAll(".btn-buy-plan").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -362,9 +520,68 @@ document.getElementById("menu-open-plans")?.addEventListener("click", () => {
 });
 
 // MODAL ZMIANY NICKU I AWATARA
+// MODAL ZMIANY NICKU, AWATARA ORAZ WIZYTÓWKI (OPIS + ZDJĘCIE)
 const profileModal = document.getElementById("profile-modal");
 const editNicknameInput = document.getElementById("edit-nickname");
 const editAvatarInput = document.getElementById("edit-avatar");
+const editBioTextInput = document.getElementById("edit-bio-text");
+const editBioPhotoInput = document.getElementById("edit-bio-photo");
+const editBioPhotoPreviewWrap = document.getElementById("edit-bio-photo-preview-wrap");
+const editBioPhotoPreview = document.getElementById("edit-bio-photo-preview");
+
+let currentBioText = "";
+let currentBioPhoto = "";
+
+function renderDashboardBioPreview(bioText, bioPhoto) {
+  currentBioText = bioText || "";
+  currentBioPhoto = bioPhoto || "";
+
+  const previewBox = document.getElementById("dash-bio-preview");
+  const previewImg = document.getElementById("dash-bio-img");
+  const previewText = document.getElementById("dash-bio-text");
+  if (!previewBox) return;
+
+  if (!currentBioText && !currentBioPhoto) {
+    previewBox.classList.add("hidden");
+    return;
+  }
+
+  previewBox.classList.remove("hidden");
+  if (currentBioPhoto) {
+    previewImg.src = currentBioPhoto;
+    previewImg.classList.remove("hidden");
+  } else {
+    previewImg.src = "";
+    previewImg.classList.add("hidden");
+  }
+
+  previewText.textContent = currentBioText || "Twoja wizytówka ze zdjęciem jest widoczna na Twojej stronie publicznej.";
+}
+
+function compressBioPhotoToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Nie udało się odczytać zdjęcia."));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Uszkodzony plik obrazu."));
+      img.onload = () => {
+        const maxSide = 480;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 document.getElementById("menu-open-profile")?.addEventListener("click", () => {
   userDropdown.classList.add("hidden");
@@ -372,10 +589,47 @@ document.getElementById("menu-open-profile")?.addEventListener("click", () => {
   const currentAv = document.getElementById("topbar-avatar").textContent.trim() || "🦊";
   editAvatarInput.value = currentAv;
 
+  if (editBioTextInput) editBioTextInput.value = currentBioText;
+  if (editBioPhotoInput) editBioPhotoInput.value = "";
+  if (editBioPhotoPreviewWrap && editBioPhotoPreview) {
+    if (currentBioPhoto) {
+      editBioPhotoPreview.src = currentBioPhoto;
+      editBioPhotoPreviewWrap.classList.remove("hidden");
+    } else {
+      editBioPhotoPreview.src = "";
+      editBioPhotoPreviewWrap.classList.add("hidden");
+    }
+  }
+
   document.querySelectorAll(".avatar-choice").forEach((btn) => {
     btn.style.borderColor = btn.getAttribute("data-avatar") === currentAv ? "#56d364" : "#30363d";
   });
   profileModal.classList.remove("hidden");
+});
+
+editBioPhotoInput?.addEventListener("change", async () => {
+  const file = editBioPhotoInput.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Wybierz poprawny plik graficzny (JPG, PNG, WebP).");
+    editBioPhotoInput.value = "";
+    return;
+  }
+  try {
+    const compressedUrl = await compressBioPhotoToDataUrl(file);
+    currentBioPhoto = compressedUrl;
+    editBioPhotoPreview.src = compressedUrl;
+    editBioPhotoPreviewWrap.classList.remove("hidden");
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+document.getElementById("btn-remove-bio-photo")?.addEventListener("click", () => {
+  currentBioPhoto = "";
+  if (editBioPhotoInput) editBioPhotoInput.value = "";
+  if (editBioPhotoPreview) editBioPhotoPreview.src = "";
+  editBioPhotoPreviewWrap?.classList.add("hidden");
 });
 
 document.getElementById("btn-close-profile-modal")?.addEventListener("click", () => {
@@ -397,17 +651,45 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
   if (!currentUser) return;
   const rawNick = editNicknameInput.value.trim() || "Uczeń";
   const newAvatar = editAvatarInput.value || "🦊";
+  const newBioText = editBioTextInput ? editBioTextInput.value.trim() : "";
   const { isPro: isProInvite, cleanName: newNick } = parseProInviteName(rawNick, "Uczeń");
 
-  const updateData = { imie_ucznia: newNick, avatar: newAvatar };
-  if (isProInvite) {
-    updateData.plan = "pro";
-  }
+  const nickSlug = newNick
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ł/g, "l")
+    .replace(/[^a-z0-9_-]/g, "");
 
   try {
+    if (nickSlug.length >= 2) {
+      const slugQ = query(collection(db, "users"), where("nick_slug", "==", nickSlug));
+      const slugSnap = await getDocs(slugQ);
+      let takenByOther = false;
+      slugSnap.forEach((docItem) => {
+        if (docItem.id !== currentUser.uid) takenByOther = true;
+      });
+      if (takenByOther) {
+        alert(`⚠️ Nick „@${newNick}” jest już zajęty przez innego twórcę. Wybierz inną nazwę (np. dopisz cyfrę)!`);
+        return;
+      }
+    }
+
+    const updateData = {
+      imie_ucznia: newNick,
+      nick_slug: nickSlug,
+      avatar: newAvatar,
+      bio_text: newBioText,
+      bio_photo: currentBioPhoto
+    };
+    if (isProInvite) {
+      updateData.plan = "pro";
+    }
+
     await setDoc(doc(db, "users", currentUser.uid), updateData, { merge: true });
     document.getElementById("topbar-username").textContent = newNick;
     document.getElementById("topbar-avatar").textContent = newAvatar;
+    renderDashboardBioPreview(newBioText, currentBioPhoto);
 
     if (isProInvite) {
       currentUserPlan = "pro";
@@ -423,55 +705,58 @@ document.getElementById("profile-edit-form")?.addEventListener("submit", async (
   }
 });
 
+
+
 // Pomocnicza funkcja tasująca odpowiedzi (Fisher-Yates) bez nadpisywania oryginału w bazie
 let lastPreparedQuiz = null;
 
-function prepareShuffledQuiz(quiz) {
-  const cloned = {
-    ...quiz,
-    pytania: (Array.isArray(quiz.pytania) ? quiz.pytania : []).map((q) => {
-      const rawOpts = Array.isArray(q.opcje) ? q.opcje : [];
-      const correctIdx = Number(q.poprawna) || 0;
+// Pomocnicza funkcja tasująca tablicę pytań (Fisher-Yates) — używana tylko przy tworzeniu quizu lub na przycisk
+function shuffleQuizQuestions(pytaniaList) {
+  return (Array.isArray(pytaniaList) ? pytaniaList : []).map((q) => {
+    const rawOpts = Array.isArray(q.opcje) ? q.opcje : [];
+    const correctIdx = Number(q.poprawna) || 0;
 
-      // Tworzymy pary { tekst (bez ewentualnego starego "A) "), czyPoprawna }
-      const tagged = rawOpts.map((opt, idx) => ({
-        text: String(opt).replace(/^[A-Fa-f][).]\s*/, "").trim(),
-        isCorrect: idx === correctIdx
-      }));
+    const tagged = rawOpts.map((opt, idx) => ({
+      text: String(opt).replace(/^[A-Fa-f][).]\s*/, "").trim(),
+      isCorrect: idx === correctIdx
+    }));
 
-      // Algorytm Fisher-Yates
-      for (let i = tagged.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
-      }
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+    }
 
-      const newCorrectIdx = tagged.findIndex((item) => item.isCorrect);
-      return {
-        ...q,
-        opcje: tagged.map((item) => item.text),
-        poprawna: newCorrectIdx >= 0 ? newCorrectIdx : 0
-      };
-    })
-  };
-  lastPreparedQuiz = cloned;
-  return cloned;
+    const newCorrectIdx = tagged.findIndex((item) => item.isCorrect);
+    return {
+      ...q,
+      opcje: tagged.map((item) => item.text),
+      poprawna: newCorrectIdx >= 0 ? newCorrectIdx : 0
+    };
+  });
 }
 
 
 // 4. ODTWARZACZ QUIZU
-function startQuiz(quiz) {
-  activeQuiz = prepareShuffledQuiz(quiz);
+function startQuiz(quiz, isRetryMistakes = false) {
+  if (!isRetryMistakes) {
+    baseQuizForRestart = quiz;
+  }
+  wrongQuestions = [];
+  activeQuiz = quiz;
   currentQIndex = 0;
   score = 0;
 
   dashboardSection.classList.add("hidden");
   playerSection.classList.remove("hidden");
-  document.getElementById("player-title").textContent = quiz.tytul;
+  document.getElementById("player-title").textContent = isRetryMistakes
+    ? `🎯 Dogrywka (błędne pytania): ${quiz.tytul}`
+    : quiz.tytul;
   document.getElementById("player-question-box").classList.remove("hidden");
   document.getElementById("player-summary").classList.add("hidden");
 
   renderQuestion();
 }
+
 
 function renderQuestion() {
   const qData = activeQuiz.pytania[currentQIndex];
@@ -513,6 +798,7 @@ function handleAnswer(selectedIndex, clickedBtn) {
     feedbackEl.innerHTML = `✅ <strong>Świetnie!</strong> ${qData.wyjasnienie || ""}`;
   } else {
     clickedBtn.classList.add("wrong");
+    wrongQuestions.push(qData); 
     feedbackEl.innerHTML = `💡 <strong>Prawidłowa odpowiedź:</strong> ${qData.opcje[qData.poprawna]}. ${qData.wyjasnienie || ""}`;
   }
 
@@ -541,7 +827,31 @@ function showSummary() {
   document.getElementById("summary-comment").textContent =
     pct >= 80
       ? "Rewelacyjny wynik! Jesteś gotowy na sprawdzian na 5 lub 6! 🚀"
-      : "Dobra rozgrzewka! Zajrzyj do ściągawki PDF i spróbuj jeszcze raz.";
+      : "Dobra rozgrzewka! Popraw błędne pytania albo zajrzyj do ściągawki PDF.";
+
+  // Dynamiczny przycisk „Popraw swoje błędy”
+  const restartBtn = document.getElementById("btn-restart-quiz");
+  let retryBtn = document.getElementById("btn-retry-mistakes");
+  if (!retryBtn && restartBtn && restartBtn.parentNode) {
+    retryBtn = document.createElement("button");
+    retryBtn.id = "btn-retry-mistakes";
+    retryBtn.type = "button";
+    retryBtn.className = "btn-primary";
+    retryBtn.style.marginRight = "8px";
+    restartBtn.parentNode.insertBefore(retryBtn, restartBtn);
+  }
+
+  if (retryBtn) {
+    if (wrongQuestions.length > 0) {
+      retryBtn.textContent = `🎯 Popraw swoje błędy (${wrongQuestions.length})`;
+      retryBtn.classList.remove("hidden");
+      retryBtn.onclick = () => {
+        startQuiz({ ...baseQuizForRestart, pytania: [...wrongQuestions] }, true);
+      };
+    } else {
+      retryBtn.classList.add("hidden");
+    }
+  }
 }
 
 function backToDashboard() {
@@ -549,24 +859,31 @@ function backToDashboard() {
   dashboardSection.classList.remove("hidden");
 }
 
+
 document.getElementById("btn-back-to-grid").addEventListener("click", backToDashboard);
 document.getElementById("btn-summary-back").addEventListener("click", backToDashboard);
-document.getElementById("btn-restart-quiz").addEventListener("click", () => startQuiz(activeQuiz));
+document.getElementById("btn-restart-quiz").addEventListener("click", () => startQuiz(baseQuizForRestart || activeQuiz));
 
 // 5. MODAL DRUKU PDF A4: ŚCIĄGAWKA / CZYSTY TEST UCZNIA / OSOBNY KLUCZ ODPOWIEDZI
 const modal = document.getElementById("cheatsheet-modal");
 
-function openCheatsheet(quiz) {
-  document.getElementById("modal-cheatsheet-title").textContent = `📄 Ściągawka: ${quiz.tytul}`;
-  document.getElementById("modal-cheatsheet-body").innerHTML =
-    quiz.sciagawka_html || "<p>Brak zapisanej ściągawki dla tego quizu.</p>";
+function openCheatsheet(quiz) { // <-- DOPISZ OD TEGO MIEJSCA
+  document.getElementById("modal-cheatsheet-title").textContent = `📄 Ściągawka przed sprawdzianem: ${quiz.tytul}`;
+  document.getElementById("modal-cheatsheet-body").innerHTML = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111827;">
+      <div style="border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 14px;">
+        <h2 style="margin: 0; font-size: 1.2rem; color: #111827;">📄 Ściągawka: ${quiz.tytul}</h2>
+        <div style="font-size: 0.85rem; color: #4b5563; margin-top: 3px;">Przedmiot: ${quiz.przedmiot || "Ogólny"} • Klasa: ${quiz.klasa || "4-6"}</div>
+      </div>
+      ${quiz.sciagawka_html || "<p>Brak wygenerowanej ściągawki dla tego quizu.</p>"}
+    </div>
+  `;
   modal.classList.remove("hidden");
-}
+} 
 
 function openTestSheet(quiz) {
-  quiz = prepareShuffledQuiz(quiz);
   const letters = ["A", "B", "C", "D", "E", "F"];
-  const pytania = prepared.pytania;
+  const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
 
   const questionsHtml = pytania.map((q, idx) => {
     const optsHtml = (q.opcje || []).map((opt, oIdx) => `
@@ -587,6 +904,9 @@ function openTestSheet(quiz) {
   document.getElementById("modal-cheatsheet-title").textContent = `📝 Arkusz testu (dla ucznia): ${quiz.tytul}`;
   document.getElementById("modal-cheatsheet-body").innerHTML = `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111827;">
+      <div class="no-print" style="background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 12px;">
+        💡 <strong>Wskazówka:</strong> Ten arkusz odpowiada aktualnemu Kluczowi PDF w Twoim pulpicie. Jeśli planujesz później użyć przycisku <em>„Przetasuj odpowiedzi i klucze”</em>, wygeneruj najpierw pasujący Klucz PDF do tego wydruku.
+      </div>
       <div style="border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 16px;">
         <div style="display: flex; justify-content: space-between; font-size: 0.88rem; color: #374151; margin-bottom: 8px;">
           <span><strong>Imię i nazwisko:</strong> ......................................................</span>
@@ -603,14 +923,8 @@ function openTestSheet(quiz) {
   `;
   modal.classList.remove("hidden");
 }
-function openAnswerKey(quiz) {
-  const prepared = (lastPreparedQuiz && lastPreparedQuiz.id === quiz.id)
-    ? lastPreparedQuiz
-    : prepareShuffledQuiz(quiz);
-  const letters = ["A", "B", "C", "D", "E", "F"];
-  const pytania = prepared.pytania;
 
-  
+function openAnswerKey(quiz) {
   const letters = ["A", "B", "C", "D", "E", "F"];
   const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
 
@@ -638,9 +952,37 @@ function openAnswerKey(quiz) {
   modal.classList.remove("hidden");
 }
 
-document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
-document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
 
+document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
+//document.getElementById("btn-print-cheatsheet").addEventListener("click", () => window.print());
+
+document.getElementById("btn-print-cheatsheet").addEventListener("click", () => {
+  const paperContent = document.getElementById("modal-cheatsheet-body").innerHTML;
+  const printFrame = document.createElement("iframe");
+  printFrame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0;";
+  document.body.appendChild(printFrame);
+
+  const doc = printFrame.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Wydruk A4 — APEX Quiz</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm 14mm; }
+    body { margin: 0; padding: 0; background: #ffffff; color: #111827; font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.5; }
+    .no-print { display: none !important; }
+  </style>
+</head>
+<body>${paperContent}</body>
+</html>`);
+  doc.close();
+
+  printFrame.contentWindow.focus();
+  printFrame.contentWindow.print();
+  setTimeout(() => printFrame.remove(), 1000);
+});
 
 // 6. AUTO-PRZEJĘCIE TYMCZASOWEGO QUIZU Z KONTROLĄ LIMITU (1. quiz za 0 zł w planie free)
 async function claimPendingTempQuiz(uid) {
@@ -672,7 +1014,7 @@ async function claimPendingTempQuiz(uid) {
       klasa: tempQuiz.klasa || "4-6",
       opis: tempQuiz.opis || "",
       createdAtMs: Date.now(),
-      pytania: tempQuiz.pytania,
+      pytania: shuffleQuizQuestions(tempQuiz.pytania),
       sciagawka_html: tempQuiz.sciagawka_html || ""
     });
   } catch (err) {
@@ -699,14 +1041,16 @@ document.querySelectorAll(".dash-tab-btn").forEach((btn) => {
     const mode = btn.getAttribute("data-mode");
     const isPro = currentUserPlan !== "free";
     const maxPhotos = isPro ? APEX_CONFIG.PRO_MAX_PHOTOS : APEX_CONFIG.FREE_MAX_PHOTOS;
+    const maxBatchMB = isPro ? (APEX_CONFIG.PRO_MAX_BATCH_MB || 4.5) : APEX_CONFIG.MAX_TOTAL_BATCH_MB; // <-- DOPISZ TĘ LINIJKĘ
 
     if (mode === "zdjecia") {
       dashPanelOpis.classList.add("hidden");
       dashPanelZdjecia.classList.remove("hidden");
       dashTrybInput.value = "Ze zdjęć podręcznika";
       dashZakresInput.removeAttribute("required");
-      dashZdjeciaLabel.textContent = `Wybierz zdjęcia stron z podręcznika (maks. ${maxPhotos} str., paczka do ${APEX_CONFIG.MAX_TOTAL_BATCH_MB} MB) *`;
+      dashZdjeciaLabel.textContent = `Wybierz zdjęcia stron z podręcznika (maks. ${maxPhotos} str., paczka do ${maxBatchMB} MB) *`; // <-- ZAMIEŃ MAX_TOTAL_BATCH_MB NA maxBatchMB
     } else {
+
       dashPanelOpis.classList.remove("hidden");
       dashPanelZdjecia.classList.add("hidden");
       dashTrybInput.value = "Z opisu tematu";
@@ -809,7 +1153,7 @@ dashForm.addEventListener("submit", async (e) => {
       klasa: parsed.klasa || klasa,
       opis: parsed.opis || "",
       createdAtMs: Date.now(),
-      pytania: parsed.pytania,
+      pytania: shuffleQuizQuestions(parsed.pytania),
       sciagawka_html: parsed.sciagawka_html || ""
     });
 
@@ -824,6 +1168,51 @@ dashForm.addEventListener("submit", async (e) => {
     btn.textContent = origText;
   }
 });
+
+// 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (@Nick lub profil.html?uid=...)
+function getMyPublicProfileUrl() {
+  const rawName = document.getElementById("topbar-username")?.textContent.trim() || "";
+  const cleanHandle = rawName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ł/g, "l")
+    .replace(/[^a-zA-Z0-9_-]/g, "");
+
+  const isPagesDev = window.location.hostname.endsWith("pages.dev");
+
+  if (cleanHandle.length >= 2) {
+    if (isPagesDev) {
+      return new URL(`${cleanHandle}`, window.location.origin).href;
+    }
+    return new URL(`profil.html?nick=${encodeURIComponent(cleanHandle)}`, window.location.href).href;
+  }
+  return new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
+}
+
+
+
+document.getElementById("btn-copy-public-profile")?.addEventListener("click", async () => {
+  if (!currentUser) return;
+  const profileUrl = getMyPublicProfileUrl();
+  try {
+    await navigator.clipboard.writeText(profileUrl);
+    alert(`✅ Stały, krótki link do Twojej publicznej strony quizów został skopiowany!\n\n${profileUrl}\n\nWklej go raz na swoją stronę lub prześlij klasie — każdy quiz z zaznaczonym polem „🌐 Widoczny na mojej stronie publicznej” pojawi się tam automatycznie.`);
+  } catch (_) {
+    prompt("Skopiuj stały link do swojej publicznej strony quizów:", profileUrl);
+  }
+});
+
+document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
+  if (!currentUser) return;
+  window.open(getMyPublicProfileUrl(), "_blank");
+});
+
+
+document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
+  if (!currentUser) return;
+  window.open(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, "_blank");
+});
+//-------------------------------------------------------
 
 document.getElementById("btn-reset-password").addEventListener("click", async () => {
   clearError();
