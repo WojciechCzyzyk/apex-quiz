@@ -1172,6 +1172,7 @@ dashForm.addEventListener("submit", async (e) => {
 });
 
 // 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (@Nick lub profil.html?uid=...)
+// 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (profil?nick=... lub profil?uid=...)
 function getMyPublicProfileUrl() {
   const rawName = document.getElementById("topbar-username")?.textContent.trim() || "";
   const cleanHandle = rawName
@@ -1181,17 +1182,13 @@ function getMyPublicProfileUrl() {
     .replace(/[^a-zA-Z0-9_-]/g, "");
 
   const isPagesDev = window.location.hostname.endsWith("pages.dev");
+  const basePage = isPagesDev ? "profil" : "profil.html";
 
   if (cleanHandle.length >= 2) {
-    if (isPagesDev) {
-      return new URL(`${cleanHandle}`, window.location.origin).href;
-    }
-    return new URL(`profil.html?nick=${encodeURIComponent(cleanHandle)}`, window.location.href).href;
+    return new URL(`${basePage}?nick=${encodeURIComponent(cleanHandle)}`, window.location.origin).href;
   }
-  return new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
+  return new URL(`${basePage}?uid=${encodeURIComponent(currentUser.uid)}`, window.location.origin).href;
 }
-
-
 
 document.getElementById("btn-copy-public-profile")?.addEventListener("click", async () => {
   if (!currentUser) return;
@@ -1209,11 +1206,6 @@ document.getElementById("btn-open-public-profile")?.addEventListener("click", ()
   window.open(getMyPublicProfileUrl(), "_blank");
 });
 
-
-document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
-  if (!currentUser) return;
-  window.open(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, "_blank");
-});
 //-------------------------------------------------------
 
 document.getElementById("btn-reset-password").addEventListener("click", async () => {
