@@ -311,6 +311,7 @@ function renderQuizzesGrid() {
     tile.querySelector(".btn-live-host").addEventListener("click", () => {
       window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
     });
+    tile.querySelector(".btn-stats").addEventListener("click", () => openQuizStatsModal(quiz));
     tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
     tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
     tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
