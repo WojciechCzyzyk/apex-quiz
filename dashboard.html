@@ -301,6 +301,22 @@
       </div>
     </div>
 
+    <!-- MODAL STATYSTYK QUIZU (ANALITYKA PODEJŚĆ I PYTAŃ) -->
+    <div id="stats-modal" class="modal-backdrop hidden">
+      <div class="modal-window" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+          <h3 id="stats-modal-title">📊 Statystyki quizu</h3>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="btn-clear-quiz-stats" class="btn-ghost" type="button" style="color: #f87171; font-size: 0.85rem;">🗑️ Wyczyść wyniki</button>
+            <button id="btn-close-stats-modal" class="btn-ghost" type="button">✖ Zamknij</button>
+          </div>
+        </div>
+        <div id="stats-modal-body" style="padding: 18px; overflow-y: auto; color: #e6edf3;">
+          <p class="muted-text">⏳ Ładuję statystyki podejść...</p>
+        </div>
+      </div>
+    </div>
+
     
     <!-- MODAL PODGLĄDU ŚCIĄGAWKI PDF DO DRUKU -->
     <div id="cheatsheet-modal" class="modal-backdrop hidden">
