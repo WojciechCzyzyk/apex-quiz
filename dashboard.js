@@ -283,6 +283,7 @@ function renderQuizzesGrid() {
       <div class="quiz-tile-actions">
         <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
         <button class="btn-primary btn-live-host" type="button" style="background: #2563eb; border-color: #3b82f6;" title="Otwórz turniej klasowy na żywo (PIN + QR)">🎮 Gra na żywo</button>
+        <button class="btn-secondary btn-stats" type="button" style="border-color: #38bdf8; color: #38bdf8;" title="Zobacz, kto i z jakim wynikiem rozwiązał ten quiz">📊 Statystyki</button>
         <button class="btn-secondary btn-share" type="button" title="Skopiuj link do wysłania kolegom z klasy">📤 Udostępnij</button>
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
         <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
