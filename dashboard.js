@@ -99,7 +99,8 @@ onAuthStateChanged(auth, async (user) => {
   const topbarPlanPill = document.getElementById("topbar-plan-pill");
   const topbarCountPill = document.getElementById("topbar-count-pill");
   const btnToggleCreator = document.getElementById("btn-toggle-dash-creator");
-
+  const btnNavClasses = document.getElementById("btn-nav-classes");
+  
   if (!user) {
     authSection.classList.remove("hidden");
     dashboardSection.classList.add("hidden");
