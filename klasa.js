@@ -11,7 +11,7 @@ import {
   where,
   getDocs,
   addDoc
-} from "https://gstatic.com";
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const loaderBox = document.getElementById("class-loader-box");
 const loaderTitle = document.getElementById("class-loader-title");
