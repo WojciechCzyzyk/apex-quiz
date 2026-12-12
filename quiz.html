@@ -55,7 +55,20 @@
       <span id="shared-meta" class="muted-text" style="font-size: 0.9rem;">📘 Przedmiot</span>
       <h2 id="shared-title" style="margin-top: 6px;">Tytuł quizu</h2>
 
-      <div id="shared-question-box" class="question-box">
+      <!-- EKRAN STARTOWY: WPISANIE NICKU DO STATYSTYK -->
+      <div id="shared-intro-box" style="background: #0d1117; border: 1px solid #30363d; border-radius: 14px; padding: 20px; margin-top: 14px; text-align: center;">
+        <p style="margin: 0 0 12px; color: #e6edf3; font-size: 1rem;">
+          Podaj swoje <strong>imię lub nick</strong>, aby zapisać wynik w statystykach dla nauczyciela / autora:
+        </p>
+        <div style="max-width: 340px; margin: 0 auto 14px;">
+          <input type="text" id="shared-student-nick" maxlength="25" placeholder="np. Bartek, Zuzia (lub zostaw puste)" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #38bdf8; background: #161b22; color: #ffffff; font-size: 1rem; text-align: center;">
+        </div>
+        <button id="btn-start-shared-quiz" type="button" class="btn-primary" style="font-size: 1.05rem; padding: 12px 24px;">
+          🚀 Rozpocznij test!
+        </button>
+      </div>
+
+      <div id="shared-question-box" class="question-box hidden">
         <p id="shared-question-text" class="question-text"></p>
         <div id="shared-options" class="options-list"></div>
         <div id="shared-feedback" class="feedback-box hidden"></div>
@@ -65,6 +78,7 @@
       <div id="shared-summary" class="summary-box hidden">
         <h3>🏆 Twój wynik treningu</h3>
         <p id="shared-score" class="score-big"></p>
+        <p id="shared-save-status" style="font-size: 0.85rem; color: #56d364; margin: 4px 0 8px;"></p>
         <p id="shared-comment" class="muted-text"></p>
         <div class="summary-actions" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
           <button id="btn-shared-retry-mistakes" class="btn-primary hidden" type="button">🎯 Popraw swoje błędy</button>
@@ -72,7 +86,6 @@
           <a id="btn-summary-back-creator" href="profil.html" class="btn-secondary">⬅️ Wróć do profilu</a>
         </div>
       </div>
-      
     </section>
   </main>
 
@@ -83,9 +96,10 @@
       .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
   </script>
 
-  <script type="module">
-    import { db } from "./firebase-config.js";
-    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const loaderBox = document.getElementById("loader-box");
     const loaderTitle = document.getElementById("loader-title");
@@ -93,11 +107,19 @@
     const loaderHomeBtn = document.getElementById("loader-home-btn");
     const playerBox = document.getElementById("shared-player");
 
+    let currentQuizId = "";
+    let currentAssignId = "";
+    let currentClassId = "";
+    let loggedStudentUid = "";
     let fullQuizData = null;
     let currentQuestions = [];
     let qIndex = 0;
     let score = 0;
     let wrongList = [];
+    let answersResults = [];
+    let isRetryMode = false;
+    let studentName = "";
+    let startedAtMs = 0;
 
     function showNotFound(msg) {
       loaderTitle.textContent = "❌ Nie znaleziono quizu";
@@ -105,15 +127,33 @@
       loaderHomeBtn.classList.remove("hidden");
     }
 
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        loggedStudentUid = user.uid;
+        try {
+          const uSnap = await getDoc(doc(db, "users", user.uid));
+          const nick = uSnap.exists() && uSnap.data().imie_ucznia
+            ? uSnap.data().imie_ucznia
+            : (user.displayName ? user.displayName.split(" ")[0] : user.email.split("@")[0]);
+          const nickInput = document.getElementById("shared-student-nick");
+          if (nickInput && !nickInput.value) nickInput.value = nick;
+        } catch (_) {}
+      }
+    });
+
     async function initSharedQuiz() {
-      const quizId = new URLSearchParams(window.location.search).get("id");
-      if (!quizId) {
+      const params = new URLSearchParams(window.location.search);
+      currentQuizId = params.get("id") || "";
+      currentAssignId = params.get("assignId") || "";
+      currentClassId = params.get("classId") || "";
+
+      if (!currentQuizId) {
         showNotFound("Brakuje identyfikatora quizu w linku. Poproś kolegę o ponowne skopiowanie pełnego adresu.");
         return;
       }
 
       try {
-        const snap = await getDoc(doc(db, "quizzes", quizId));
+        const snap = await getDoc(doc(db, "quizzes", currentQuizId));
         if (!snap.exists()) {
           showNotFound("Ten quiz został usunięty przez autora lub link jest nieprawidłowy.");
           return;
@@ -128,29 +168,56 @@
         document.title = `${fullQuizData.tytul} — APEX Quiz`;
         document.getElementById("shared-meta").textContent = `📘 ${fullQuizData.przedmiot || "Ogólny"} • Klasa ${fullQuizData.klasa || "4-6"}`;
         document.getElementById("shared-title").textContent = fullQuizData.tytul;
+        document.getElementById("shared-progress").textContent = `${fullQuizData.pytania.length} pytań`;
 
-        const profileBackUrl = fullQuizData.ownerUid
-          ? `profil.html?uid=${encodeURIComponent(fullQuizData.ownerUid)}`
-          : "profil.html";
+        const savedNick = localStorage.getItem("apex_student_nick") || "";
+        const nickInput = document.getElementById("shared-student-nick");
+        if (nickInput && savedNick && !nickInput.value) nickInput.value = savedNick;
 
         const topBackBtn = document.getElementById("btn-back-to-creator");
         const sumBackBtn = document.getElementById("btn-summary-back-creator");
-        if (topBackBtn) topBackBtn.href = profileBackUrl;
-        if (sumBackBtn) sumBackBtn.href = profileBackUrl;
+
+        if (currentAssignId) {
+          if (topBackBtn) {
+            topBackBtn.href = "klasa.html";
+            topBackBtn.textContent = "⬅️ Wróć do klasy";
+          }
+          if (sumBackBtn) {
+            sumBackBtn.href = "klasa.html";
+            sumBackBtn.textContent = "⬅️ Wróć do klasy";
+          }
+        } else {
+          const profileBackUrl = fullQuizData.ownerUid
+            ? `profil.html?uid=${encodeURIComponent(fullQuizData.ownerUid)}`
+            : "profil.html";
+          if (topBackBtn) topBackBtn.href = profileBackUrl;
+          if (sumBackBtn) sumBackBtn.href = profileBackUrl;
+        }
 
         loaderBox.classList.add("hidden");
         playerBox.classList.remove("hidden");
-        startRound(fullQuizData.pytania, false);
       } catch (err) {
         showNotFound("Błąd wczytywania quizu: " + err.message);
       }
     }
 
+    document.getElementById("btn-start-shared-quiz").addEventListener("click", () => {
+      const rawNick = document.getElementById("shared-student-nick").value.trim();
+      studentName = rawNick || "Uczeń (Gość)";
+      if (rawNick) localStorage.setItem("apex_student_nick", rawNick);
+
+      document.getElementById("shared-intro-box").classList.add("hidden");
+      startRound(fullQuizData.pytania, false);
+    });
+
     function startRound(questionsArr, isRetry) {
+      isRetryMode = isRetry;
       currentQuestions = [...questionsArr];
       qIndex = 0;
       score = 0;
       wrongList = [];
+      answersResults = [];
+      startedAtMs = Date.now();
 
       document.getElementById("shared-title").textContent = isRetry
         ? `🎯 Dogrywka (błędne pytania): ${fullQuizData.tytul}`
@@ -187,7 +254,10 @@
             if (i === q.poprawna) b.classList.add("correct");
           });
 
-          if (idx === q.poprawna) {
+          const isCorrect = idx === q.poprawna;
+          answersResults.push(isCorrect);
+
+          if (isCorrect) {
             score++;
             fbEl.innerHTML = `✅ <strong>Świetnie!</strong> ${q.wyjasnienie || ""}`;
           } else {
@@ -204,36 +274,71 @@
       });
     }
 
-    document.getElementById("btn-shared-next").addEventListener("click", () => {
+    document.getElementById("btn-shared-next").addEventListener("click", async () => {
       qIndex++;
       if (qIndex < currentQuestions.length) {
         drawQuestion();
       } else {
         const total = currentQuestions.length;
         const pct = Math.round((score / total) * 100);
+        const durationSec = Math.max(1, Math.round((Date.now() - startedAtMs) / 1000));
+
         document.getElementById("shared-question-box").classList.add("hidden");
         document.getElementById("shared-summary").classList.remove("hidden");
         document.getElementById("shared-score").textContent = `${score} / ${total} (${pct}%)`;
         document.getElementById("shared-comment").textContent =
           pct >= 80
             ? "Świetny wynik! Jesteś dobrze przygotowany na sprawdzian! 🚀"
-            : "Dobra rozgrzewka! Popraw błędne pytania albo zerknij do ściągawki na profilu twórcy";
+            : "Dobra rozgrzewka! Popraw błędne pytania albo zerknij do ściągawki na profilu twórcy.";
+
+        const saveStatusEl = document.getElementById("shared-save-status");
+        if (!isRetryMode && currentQuizId) {
+          try {
+            await addDoc(collection(db, "quiz_attempts"), {
+              quizId: currentQuizId,
+              ownerUid: fullQuizData.ownerUid || "",
+              quizTitle: fullQuizData.tytul || "",
+              assignId: currentAssignId || "",
+              classId: currentClassId || "",
+              studentUid: loggedStudentUid || "",
+              studentName: studentName,
+              score: score,
+              total: total,
+              pct: pct,
+              durationSec: durationSec,
+              answersResults: answersResults,
+              finishedAtMs: Date.now()
+            });
+            if (saveStatusEl) {
+              saveStatusEl.textContent = currentAssignId
+                ? `✅ Wynik zadania klasowego zapisany jako: ${studentName}`
+                : `✅ Wynik zapisany w statystykach jako: ${studentName}`;
+            }
+          } catch (err) {
+            console.warn("Nie udało się zapisać statystyk:", err);
+            if (saveStatusEl) saveStatusEl.textContent = "";
+          }
+        } else if (saveStatusEl) {
+          saveStatusEl.textContent = "ℹ️ Dogrywka z błędów nie nadpisuje głównej statystyki.";
+        }
 
         const retryBtn = document.getElementById("btn-shared-retry-mistakes");
         if (wrongList.length > 0) {
           retryBtn.textContent = `🎯 Popraw swoje błędy (${wrongList.length})`;
           retryBtn.classList.remove("hidden");
-        retryBtn.onclick = () => startRound(wrongList, true);
+          retryBtn.onclick = () => startRound(wrongList, true);
         } else {
           retryBtn.classList.add("hidden");
         }
-    }
-});
-document.getElementById("btn-shared-restart").addEventListener("click", () => {
-startRound(fullQuizData.pytania, false);
-});
-initSharedQuiz();
+      }
+    });
 
-    </script>
+    document.getElementById("btn-shared-restart").addEventListener("click", () => {
+      startRound(fullQuizData.pytania, false);
+    });
+
+    initSharedQuiz();
+  </script>
+    
 </body>
 </html>

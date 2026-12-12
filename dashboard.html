@@ -40,6 +40,10 @@
       <button id="btn-toggle-dash-creator" class="btn-primary hidden" type="button" style="padding: 7px 14px; font-size: 0.9rem;">
         ✨ Stwórz nowy quiz AI
       </button>
+
+      <a id="btn-nav-classes" href="klasa.html" class="btn-secondary hidden" style="padding: 7px 14px; font-size: 0.9rem; border-color: #38bdf8; color: #38bdf8; text-decoration: none;">
+        🏫 Wirtualne Klasy
+      </a>
         <!-- (reszta rozwijanego menu bez zmian) -->
 
       <div id="user-menu-wrapper" class="hidden" style="position: relative;">
@@ -298,6 +302,22 @@
           <button type="submit" id="btn-save-profile" class="btn-primary btn-full" style="margin-top: 16px;">💾 Zapisz profil i wizytówkę</button>
         </form>
 
+      </div>
+    </div>
+
+    <!-- MODAL STATYSTYK QUIZU (ANALITYKA PODEJŚĆ I PYTAŃ) -->
+    <div id="stats-modal" class="modal-backdrop hidden">
+      <div class="modal-window" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+          <h3 id="stats-modal-title">📊 Statystyki quizu</h3>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="btn-clear-quiz-stats" class="btn-ghost" type="button" style="color: #f87171; font-size: 0.85rem;">🗑️ Wyczyść wyniki</button>
+            <button id="btn-close-stats-modal" class="btn-ghost" type="button">✖ Zamknij</button>
+          </div>
+        </div>
+        <div id="stats-modal-body" style="padding: 18px; overflow-y: auto; color: #e6edf3;">
+          <p class="muted-text">⏳ Ładuję statystyki podejść...</p>
+        </div>
       </div>
     </div>
 

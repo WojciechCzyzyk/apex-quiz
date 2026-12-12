@@ -99,7 +99,8 @@ onAuthStateChanged(auth, async (user) => {
   const topbarPlanPill = document.getElementById("topbar-plan-pill");
   const topbarCountPill = document.getElementById("topbar-count-pill");
   const btnToggleCreator = document.getElementById("btn-toggle-dash-creator");
-
+  const btnNavClasses = document.getElementById("btn-nav-classes");
+  
   if (!user) {
     authSection.classList.remove("hidden");
     dashboardSection.classList.add("hidden");
@@ -108,6 +109,7 @@ onAuthStateChanged(auth, async (user) => {
     if (topbarPlanPill) topbarPlanPill.classList.add("hidden");
     if (topbarCountPill) topbarCountPill.classList.add("hidden");
     if (btnToggleCreator) btnToggleCreator.classList.add("hidden");
+    if (btnNavClasses) btnNavClasses.classList.add("hidden");
     return;
   }
 
@@ -118,7 +120,7 @@ onAuthStateChanged(auth, async (user) => {
   if (topbarPlanPill) topbarPlanPill.classList.remove("hidden");
   if (topbarCountPill) topbarCountPill.classList.remove("hidden");
   if (btnToggleCreator) btnToggleCreator.classList.remove("hidden");
-
+  if (btnNavClasses) btnNavClasses.classList.remove("hidden");
 
   const defaultNick = user.displayName ? user.displayName.split(" ")[0] : user.email.split("@")[0];
   document.getElementById("topbar-username").textContent = defaultNick;
@@ -283,6 +285,7 @@ function renderQuizzesGrid() {
       <div class="quiz-tile-actions">
         <button class="btn-primary btn-play" type="button">🚀 Uruchom</button>
         <button class="btn-primary btn-live-host" type="button" style="background: #2563eb; border-color: #3b82f6;" title="Otwórz turniej klasowy na żywo (PIN + QR)">🎮 Gra na żywo</button>
+        <button class="btn-secondary btn-stats" type="button" style="border-color: #38bdf8; color: #38bdf8;" title="Zobacz, kto i z jakim wynikiem rozwiązał ten quiz">📊 Statystyki</button>
         <button class="btn-secondary btn-share" type="button" title="Skopiuj link do wysłania kolegom z klasy">📤 Udostępnij</button>
         <button class="btn-secondary btn-pdf" type="button">📄 Ściągawka</button>
         <button class="btn-secondary btn-test-pdf" type="button">📝 Test PDF</button>
@@ -310,6 +313,7 @@ function renderQuizzesGrid() {
     tile.querySelector(".btn-live-host").addEventListener("click", () => {
       window.open(`live-host.html?quizId=${encodeURIComponent(quiz.id)}`, "_blank");
     });
+    tile.querySelector(".btn-stats").addEventListener("click", () => openQuizStatsModal(quiz));
     tile.querySelector(".btn-pdf").addEventListener("click", () => openCheatsheet(quiz));
     tile.querySelector(".btn-test-pdf").addEventListener("click", () => openTestSheet(quiz));
     tile.querySelector(".btn-key-pdf").addEventListener("click", () => openAnswerKey(quiz));
@@ -1170,6 +1174,7 @@ dashForm.addEventListener("submit", async (e) => {
 });
 
 // 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (@Nick lub profil.html?uid=...)
+// 9. PRZYCISKI PUBLICZNEJ STRONY TWÓRCY (profil?nick=... lub profil?uid=...)
 function getMyPublicProfileUrl() {
   const rawName = document.getElementById("topbar-username")?.textContent.trim() || "";
   const cleanHandle = rawName
@@ -1179,17 +1184,13 @@ function getMyPublicProfileUrl() {
     .replace(/[^a-zA-Z0-9_-]/g, "");
 
   const isPagesDev = window.location.hostname.endsWith("pages.dev");
+  const basePage = isPagesDev ? "profil" : "profil.html";
 
   if (cleanHandle.length >= 2) {
-    if (isPagesDev) {
-      return new URL(`${cleanHandle}`, window.location.origin).href;
-    }
-    return new URL(`profil.html?nick=${encodeURIComponent(cleanHandle)}`, window.location.href).href;
+    return new URL(`${basePage}?nick=${encodeURIComponent(cleanHandle)}`, window.location.origin).href;
   }
-  return new URL(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, window.location.href).href;
+  return new URL(`${basePage}?uid=${encodeURIComponent(currentUser.uid)}`, window.location.origin).href;
 }
-
-
 
 document.getElementById("btn-copy-public-profile")?.addEventListener("click", async () => {
   if (!currentUser) return;
@@ -1207,11 +1208,6 @@ document.getElementById("btn-open-public-profile")?.addEventListener("click", ()
   window.open(getMyPublicProfileUrl(), "_blank");
 });
 
-
-document.getElementById("btn-open-public-profile")?.addEventListener("click", () => {
-  if (!currentUser) return;
-  window.open(`profil.html?uid=${encodeURIComponent(currentUser.uid)}`, "_blank");
-});
 //-------------------------------------------------------
 
 document.getElementById("btn-reset-password").addEventListener("click", async () => {
@@ -1228,4 +1224,142 @@ document.getElementById("btn-reset-password").addEventListener("click", async ()
     showError("Nie udało się wysłać linku resetującego: " + err.message);
   }
 });
+
+// 10. PANEL STATYSTYK QUIZU (LICZBA PODEJŚĆ, UCZNIOWIE, SKUTECZNOŚĆ PYTAŃ)
+const statsModal = document.getElementById("stats-modal");
+let activeStatsQuiz = null;
+
+document.getElementById("btn-close-stats-modal")?.addEventListener("click", () => {
+  statsModal.classList.add("hidden");
+});
+
+document.getElementById("btn-clear-quiz-stats")?.addEventListener("click", async () => {
+  if (!activeStatsQuiz) return;
+  if (!confirm(`Czy na pewno usunąć wszystkie zapisane wyniki uczniów dla quizu „${activeStatsQuiz.tytul}”?`)) return;
+
+  try {
+    const qSnap = await getDocs(query(collection(db, "quiz_attempts"), where("quizId", "==", activeStatsQuiz.id)));
+    const deletions = [];
+    qSnap.forEach((d) => deletions.push(deleteDoc(doc(db, "quiz_attempts", d.id))));
+    await Promise.all(deletions);
+    await openQuizStatsModal(activeStatsQuiz);
+  } catch (err) {
+    alert("Błąd czyszczenia statystyk: " + err.message);
+  }
+});
+
+async function openQuizStatsModal(quiz) {
+  activeStatsQuiz = quiz;
+  const titleEl = document.getElementById("stats-modal-title");
+  const bodyEl = document.getElementById("stats-modal-body");
+
+  titleEl.textContent = `📊 Statystyki: ${quiz.tytul}`;
+  bodyEl.innerHTML = `<p class="muted-text">⏳ Pobieram wyniki z bazy danych...</p>`;
+  statsModal.classList.remove("hidden");
+
+  try {
+    const snap = await getDocs(query(collection(db, "quiz_attempts"), where("quizId", "==", quiz.id)));
+    const attempts = [];
+    snap.forEach((d) => attempts.push({ id: d.id, ...d.data() }));
+    attempts.sort((a, b) => (b.finishedAtMs || 0) - (a.finishedAtMs || 0));
+
+    if (attempts.length === 0) {
+      bodyEl.innerHTML = `
+        <div style="text-align: center; padding: 28px 14px; background: #0d1117; border: 1px dashed #30363d; border-radius: 12px;">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">📭</div>
+          <h4 style="margin: 0 0 6px; color: #ffffff;">Brak zapisanych podejść do tego quizu</h4>
+          <p class="muted-text" style="margin: 0;">Kliknij <strong>„📤 Udostępnij”</strong> na kafelku quizu i wyślij link uczniom — każdy rozwiązany test pojawi się w tym miejscu wraz z analizą pytań.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const totalAttempts = attempts.length;
+    const avgPct = Math.round(attempts.reduce((acc, a) => acc + (Number(a.pct) || 0), 0) / totalAttempts);
+    const bestPct = Math.max(...attempts.map((a) => Number(a.pct) || 0));
+
+    const pytania = Array.isArray(quiz.pytania) ? quiz.pytania : [];
+    const questionsBreakdownHtml = pytania.map((q, idx) => {
+      let answeredCount = 0;
+      let correctCount = 0;
+      attempts.forEach((a) => {
+        if (Array.isArray(a.answersResults) && typeof a.answersResults[idx] === "boolean") {
+          answeredCount++;
+          if (a.answersResults[idx]) correctCount++;
+        }
+      });
+      const qPct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+      const barColor = qPct >= 75 ? "#56d364" : qPct >= 45 ? "#fbbf24" : "#f87171";
+
+      return `
+        <div style="margin-bottom: 10px; padding: 10px 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; margin-bottom: 5px;">
+            <span><strong>${idx + 1}.</strong> ${q.pytanie}</span>
+            <strong style="color: ${barColor}; white-space: nowrap;">${qPct}% (${correctCount}/${answeredCount})</strong>
+          </div>
+          <div style="width: 100%; height: 6px; background: #21262d; border-radius: 999px; overflow: hidden;">
+            <div style="width: ${qPct}%; height: 100%; background: ${barColor};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const rowsHtml = attempts.map((a) => {
+      const dateStr = a.finishedAtMs
+        ? new Date(a.finishedAtMs).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "—";
+      const badgeColor = a.pct >= 75 ? "#56d364" : a.pct >= 50 ? "#fbbf24" : "#f87171";
+      const timeTxt = a.durationSec ? `${a.durationSec} s` : "—";
+
+      return `
+        <tr style="border-bottom: 1px solid #21262d;">
+          <td style="padding: 8px 10px; font-weight: 600;">👤 ${a.studentName || "Uczeń"}</td>
+          <td style="padding: 8px 10px; color: #8b949e; font-size: 0.84rem;">${dateStr}</td>
+          <td style="padding: 8px 10px;">${a.score} / ${a.total}</td>
+          <td style="padding: 8px 10px;"><strong style="color: ${badgeColor};">${a.pct}%</strong></td>
+          <td style="padding: 8px 10px; color: #8b949e; font-size: 0.84rem;">${timeTxt}</td>
+        </tr>
+      `;
+    }).join("");
+
+    bodyEl.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px;">
+        <div style="background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+          <div style="font-size: 0.8rem; color: #8b949e;">Liczba podejść</div>
+          <div style="font-size: 1.55rem; font-weight: 800; color: #38bdf8;">${totalAttempts}</div>
+        </div>
+        <div style="background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+          <div style="font-size: 0.8rem; color: #8b949e;">Średnia skuteczność</div>
+          <div style="font-size: 1.55rem; font-weight: 800; color: #56d364;">${avgPct}%</div>
+        </div>
+        <div style="background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+          <div style="font-size: 0.8rem; color: #8b949e;">Najlepszy wynik</div>
+          <div style="font-size: 1.55rem; font-weight: 800; color: #fbbf24;">${bestPct}%</div>
+        </div>
+      </div>
+
+      <h4 style="margin: 0 0 10px; color: #ffffff;">🎯 Skuteczność według pytań (co wymaga powtórki)</h4>
+      <div style="margin-bottom: 20px;">${questionsBreakdownHtml}</div>
+
+      <h4 style="margin: 0 0 10px; color: #ffffff;">📋 Historia rozwiązań uczniów</h4>
+      <div style="overflow-x: auto; background: #0d1117; border: 1px solid #30363d; border-radius: 10px;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid #30363d; color: #8b949e; font-size: 0.82rem;">
+              <th style="padding: 9px 10px;">Uczeń / Nick</th>
+              <th style="padding: 9px 10px;">Data</th>
+              <th style="padding: 9px 10px;">Punkty</th>
+              <th style="padding: 9px 10px;">Wynik %</th>
+              <th style="padding: 9px 10px;">Czas</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    bodyEl.innerHTML = `<p class="error-box">❌ Nie udało się wczytać statystyk: ${err.message}</p>`;
+  }
+}
+
 
