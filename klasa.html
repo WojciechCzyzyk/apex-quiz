@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wirtualne Klasy — APEX Quiz</title>
+  <link rel="icon" type="image/png" href="favicon_apex_quiz.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <header class="dash-topbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div class="dash-brand" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <a href="dashboard.html" class="brand-link">⚡ APEX <span>Quiz</span></a>
+      <a href="dashboard.html" class="btn-ghost" style="padding: 6px 10px; font-size: 0.88rem;">⬅️ Mój Pulpit</a>
+    </div>
+
+    <!-- PASEK ROLI (NAUCZYCIEL / UCZEŃ) + LISTA ROZWIJANA KLAS + NICK -->
+    <div id="class-topbar-controls" class="hidden" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <!-- Przełącznik trybu pracy -->
+      <div style="display: inline-flex; background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 3px;">
+        <button id="btn-role-teacher" type="button" class="btn-ghost" style="padding: 6px 12px; font-size: 0.86rem; border-radius: 8px; font-weight: 700;">
+          👨‍🏫 Tryb Nauczyciela
+        </button>
+        <button id="btn-role-student" type="button" class="btn-ghost" style="padding: 6px 12px; font-size: 0.86rem; border-radius: 8px; font-weight: 700;">
+          🎒 Tryb Ucznia
+        </button>
+      </div>
+
+      <!-- Lista rozwijana klas dla wybranego trybu -->
+      <select id="topbar-class-select" style="padding: 7px 12px; border-radius: 10px; border: 1px solid #38bdf8; background: #161b22; color: #ffffff; font-size: 0.88rem; font-weight: 600; max-width: 240px;">
+        <option value="">— Brak aktywnych klas —</option>
+      </select>
+
+      <!-- Nick i awatar -->
+      <div style="display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid #30363d; border-radius: 10px; background: #161b22;">
+        <span id="topbar-avatar" style="font-size: 1.1rem;">🦊</span>
+        <strong id="topbar-username" style="color: #ffffff; font-size: 0.9rem;">Użytkownik</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-container">
+
+    <!-- EKRAN 1: ŁADOWANIE / WYMAGANE LOGOWANIE -->
+    <section id="class-loader-box" class="auth-card" style="text-align: center;">
+      <h2 id="class-loader-title">⏳ Sprawdzam uprawnienia i klasy...</h2>
+      <p id="class-loader-desc" class="muted-text">Chwileczkę, wczytuję Twoje wirtualne klasy.</p>
+      <a id="class-login-btn" href="dashboard.html" class="btn-primary hidden" style="margin-top: 14px;">🔐 Zaloguj się w Pulpicie →</a>
+    </section>
+
+    <!-- EKRAN 2: BLOKADA DLA PLANU DARMOWEGO (FREE) -->
+    <section id="class-paywall-box" class="auth-card hidden" style="text-align: center; border-left: 4px solid #f59e0b;">
+      <div style="font-size: 2.5rem; margin-bottom: 8px;">🔒</div>
+      <h2>Wirtualne Klasy są dostępne w aktywnym pakiecie</h2>
+      <p class="muted-text" style="max-width: 520px; margin: 10px auto 18px;">
+        Tworzenie wirtualnych klas przez nauczyciela oraz dołączanie do klas i rozwiązywanie zadań przez uczniów wymaga aktywnego pakietu (<strong>Miesięczny</strong>, <strong>Rok Szkolny</strong> lub <strong>Konto PRO</strong>).
+      </p>
+      <a href="dashboard.html" class="btn-primary">⭐ Aktywuj pakiet w Pulpicie →</a>
+    </section>
+
+    <!-- EKRAN 3A: PULPIT NAUCZYCIELA -->
+    <section id="teacher-workspace" class="hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <div>
+          <span class="badge-beta" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid #38bdf8;">👨‍🏫 Panel Nauczyciela</span>
+          <h2 id="teacher-class-heading" style="margin: 6px 0 0;">Twoje Wirtualne Klasy</h2>
+        </div>
+        <button id="btn-open-create-class" type="button" class="btn-primary">➕ Utwórz nową klasę</button>
+      </div>
+
+      <!-- Formularz tworzenia nowej klasy -->
+      <div id="create-class-card" class="dash-creator-card hidden" style="margin-bottom: 20px;">
+        <div class="dash-creator-header">
+          <h4>🏫 Nowa Wirtualna Klasa</h4>
+          <button id="btn-close-create-class" type="button" class="btn-ghost">✖ Zwiń</button>
+        </div>
+        <form id="create-class-form">
+          <div class="dash-form-grid">
+            <div class="form-group">
+              <label for="new-class-name">Nazwa klasy / grupy *</label>
+              <input type="text" id="new-class-name" placeholder="np. Klasa 6B — Informatyka" required>
+            </div>
+            <div class="form-group">
+              <label for="new-class-subject">Przedmiot (opcjonalnie)</label>
+              <input type="text" id="new-class-subject" placeholder="np. Informatyka, Matematyka">
+            </div>
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 14px; font-size: 0.9rem; color: #e6edf3; cursor: pointer;">
+            <input type="checkbox" id="new-class-auto-approve" checked style="width: 16px; height: 16px; accent-color: #56d364;">
+            <span>Automatycznie akceptuj uczniów wpisujących kod zaproszenia</span>
+          </label>
+          <button type="submit" id="btn-submit-create-class" class="btn-primary btn-full">🚀 Utwórz klasę i wygeneruj kod</button>
+        </form>
+      </div>
+
+      <!-- Stan pusty nauczyciela -->
+      <div id="teacher-empty-box" class="empty-state hidden">
+        <p>Nie prowadzisz jeszcze żadnej wirtualnej klasy.</p>
+        <p class="muted-text">Kliknij <strong>„➕ Utwórz nową klasę”</strong> powyżej, aby wygenerować kod dla uczniów i zadać pierwszy quiz.</p>
+      </div>
+
+      <!-- Szczegóły wybranej klasy nauczyciela -->
+      <div id="teacher-class-details" class="hidden">
+        <!-- Pasek kodu zaproszenia -->
+        <div style="background: #161b22; border: 1px solid #30363d; border-left: 4px solid #38bdf8; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="font-size: 0.82rem; color: #8b949e;">Kod zaproszenia dla uczniów do tej klasy:</div>
+            <div style="font-size: 1.45rem; font-weight: 800; color: #38bdf8; letter-spacing: 2px;" id="teacher-class-code">---</div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="btn-copy-class-invite" type="button" class="btn-secondary" style="border-color: #38bdf8; color: #38bdf8;">📋 Kopiuj kod i instrukcję</button>
+            <button id="btn-open-assign-quiz" type="button" class="btn-primary">📝 Zadaj quiz klasie</button>
+            <button id="btn-delete-class" type="button" class="btn-ghost" style="color: #f87171;">🗑️ Usuń klasę</button>
+          </div>
+        </div>
+
+        <!-- Formularz zadawania nowego quizu -->
+        <div id="assign-quiz-card" class="dash-creator-card hidden" style="margin-bottom: 20px;">
+          <div class="dash-creator-header">
+            <h4>📝 Zadaj quiz jako zadanie domowe / sprawdzian</h4>
+            <button id="btn-close-assign-quiz" type="button" class="btn-ghost">✖ Zwiń</button>
+          </div>
+          <form id="assign-quiz-form">
+            <div class="dash-form-grid">
+              <div class="form-group">
+                <label for="assign-quiz-select">Wybierz swój quiz *</label>
+                <select id="assign-quiz-select" required>
+                  <option value="">— Wybierz quiz z biblioteki —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="assign-deadline">Termin wykonania (opcjonalnie)</label>
+                <input type="datetime-local" id="assign-deadline">
+              </div>
+              <div class="form-group">
+                <label for="assign-rule-type">Warunek zaliczenia zadania *</label>
+                <select id="assign-rule-type">
+                  <option value="attempts">🔢 Limit liczby podejść (np. 1, 2 lub 3 razy)</option>
+                  <option value="min_pct">🎯 Do osiągnięcia określonego procentu (%)</option>
+                </select>
+              </div>
+              <div class="form-group" id="assign-attempts-wrap">
+                <label for="assign-max-attempts">Maksymalna liczba podejść</label>
+                <select id="assign-max-attempts">
+                  <option value="1">1 podejście (jak sprawdzian)</option>
+                  <option value="2">2 podejścia (1 poprawka)</option>
+                  <option value="3" selected>3 podejścia</option>
+                </select>
+              </div>
+              <div class="form-group hidden" id="assign-pct-wrap">
+                <label for="assign-min-pct">Wymagany próg zaliczenia (%)</label>
+                <select id="assign-min-pct">
+                  <option value="50">Minimum 50% dobrych odpowiedzi</option>
+                  <option value="70">Minimum 70% dobrych odpowiedzi</option>
+                  <option value="80" selected>Minimum 80% dobrych odpowiedzi</option>
+                  <option value="100">100% (do bezbłędnego opanowania)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="btn-submit-assign-quiz" class="btn-primary btn-full" style="margin-top: 10px;">📤 Opublikuj zadanie dla klasy</button>
+          </form>
+        </div>
+        <!-- Zakładki w klasie nauczyciela: Zadania i Wyniki / Uczniowie -->
+        <div class="tabs" style="margin-bottom: 16px;">
+          <button type="button" class="tab-btn teacher-subtab active" data-subtab="assignments">📚 Zadane quizy i statystyki (<span id="teacher-assign-count">0</span>)</button>
+          <button type="button" class="tab-btn teacher-subtab" data-subtab="students">👥 Uczniowie w klasie (<span id="teacher-students-count">0</span>)</button>
+        </div>
+
+        <div id="teacher-subtab-assignments"></div>
+        <div id="teacher-subtab-students" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- EKRAN 3B: PULPIT UCZNIA -->
+    <section id="student-workspace" class="hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+        <div>
+          <span class="badge-beta" style="background: rgba(86, 211, 100, 0.14); color: #56d364; border: 1px solid #56d364;">🎒 Panel Ucznia</span>
+          <h2 id="student-class-heading" style="margin: 6px 0 0;">Moje Klasy i Zadania</h2>
+        </div>
+        <button id="btn-open-join-class" type="button" class="btn-primary">🔑 Dołącz do klasy kodem</button>
+      </div>
+
+      <!-- Formularz dołączania do klasy kodem -->
+      <div id="join-class-card" class="dash-creator-card hidden" style="margin-bottom: 20px; max-width: 480px;">
+        <div class="dash-creator-header">
+          <h4>🔑 Wpisz kod zaproszenia od nauczyciela</h4>
+          <button id="btn-close-join-class" type="button" class="btn-ghost">✖ Zwiń</button>
+        </div>
+        <form id="join-class-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <input type="text" id="join-class-code-input" maxlength="10" placeholder="np. KLA-482" required style="flex: 1; min-width: 160px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700;">
+          <button type="submit" id="btn-submit-join-class" class="btn-primary">🚀 Dołącz do klasy</button>
+        </form>
+      </div>
+
+      <!-- Stan pusty ucznia -->
+      <div id="student-empty-box" class="empty-state hidden">
+        <p>Nie należysz jeszcze do żadnej aktywnej wirtualnej klasy.</p>
+        <p class="muted-text">Kliknij <strong>„🔑 Dołącz do klasy kodem”</strong> i wpisz 6-znakowy kod otrzymany od nauczyciela.</p>
+      </div>
+
+      <!-- Szczegóły wybranej klasy ucznia: Statystyki + 3 sekcje zadań -->
+      <div id="student-class-details" class="hidden">
+        <!-- Pasek statystyk ucznia w tej klasie -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 22px;">
+          <div style="background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #8b949e;">📌 Do zrobienia</div>
+            <div id="stat-student-todo" style="font-size: 1.5rem; font-weight: 800; color: #38bdf8;">0</div>
+          </div>
+          <div style="background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #8b949e;">⏳ W trakcie</div>
+            <div id="stat-student-progress" style="font-size: 1.5rem; font-weight: 800; color: #fbbf24;">0</div>
+          </div>
+          <div style="background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #8b949e;">✅ Zrobione</div>
+            <div id="stat-student-done" style="font-size: 1.5rem; font-weight: 800; color: #56d364;">0</div>
+          </div>
+          <div style="background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.8rem; color: #8b949e;">🏆 Średni wynik</div>
+            <div id="stat-student-avg" style="font-size: 1.5rem; font-weight: 800; color: #e6edf3;">—</div>
+          </div>
+        </div>
+
+        <!-- SEKCJA 1: DO ZROBIENIA -->
+        <h3 style="margin: 0 0 10px; color: #38bdf8;">📌 Do zrobienia (<span id="count-todo">0</span>)</h3>
+        <div id="list-student-todo" class="quizzes-grid" style="margin-bottom: 24px;"></div>
+
+        <!-- SEKCJA 2: W TRAKCIE -->
+        <h3 style="margin: 0 0 10px; color: #fbbf24;">⏳ W trakcie (<span id="count-progress">0</span>)</h3>
+        <div id="list-student-progress" class="quizzes-grid" style="margin-bottom: 24px;"></div>
+
+        <!-- SEKCJA 3: ZROBIONE -->
+        <h3 style="margin: 0 0 10px; color: #56d364;">✅ Zrobione (<span id="count-done">0</span>)</h3>
+        <div id="list-student-done" class="quizzes-grid" style="margin-bottom: 24px;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="shared-footer-container"></div>
+  <script>
+    fetch("stopka.html")
+      .then(r => r.ok ? r.text() : "")
+      .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
+  </script>
+
+  <script type="module" src="klasa.js"></script>
+</body>
+</html>
