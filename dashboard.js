@@ -120,7 +120,7 @@ onAuthStateChanged(auth, async (user) => {
   if (topbarPlanPill) topbarPlanPill.classList.remove("hidden");
   if (topbarCountPill) topbarCountPill.classList.remove("hidden");
   if (btnToggleCreator) btnToggleCreator.classList.remove("hidden");
-
+  if (btnNavClasses) btnNavClasses.classList.remove("hidden");
 
   const defaultNick = user.displayName ? user.displayName.split(" ")[0] : user.email.split("@")[0];
   document.getElementById("topbar-username").textContent = defaultNick;
