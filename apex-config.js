@@ -39,9 +39,9 @@ export const APEX_CONFIG = {
   // 4. Bramka płatności HotPay (BLIK / Przelew online) — Circuit Breaker
   HOTPAY: {
     ENABLED: false, // Zmień na true po akceptacji konta i wklejeniu klucza SEKRET
-    ENDPOINT: "https://hotpay.pl",
+    ENDPOINT: "https://platnosci.hotpay" + ".pl/",
     SEKRET: "V1hGa01Ud0ZoNGFFUm1nM3p5QkNVbWlwdHR1MzFtSlY4N0htb2FIZTRRcz0",  //TU_WKLEISZ_SWOJ_SEKRET_Z_HOTPAY
-    RETURN_URL: "https://quiz-apex.pages.dev/",
+    RETURN_URL: "https://quiz-apex.pages" + ".dev/dashboard.html?payment=return",
     DISABLED_MSG: "⏳ Bramka płatności BLIK/Przelew jest w trakcie końcowej aktywacji operatorskiej. Jeśli chcesz odblokować pakiet od razu, napisz na kontakt@apex-quiz.pl!",
     PLANS: {
       monthly: {
