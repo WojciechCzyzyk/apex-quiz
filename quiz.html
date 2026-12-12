@@ -96,9 +96,10 @@
       .then(html => { document.getElementById("shared-footer-container").innerHTML = html; });
   </script>
 
-  <script type="module">
-    import { db } from "./firebase-config.js";
-    import { doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged } from "https://gstatic.com";
+    import { doc, getDoc, collection, addDoc } from "https://gstatic.com";
 
     const loaderBox = document.getElementById("loader-box");
     const loaderTitle = document.getElementById("loader-title");
@@ -107,6 +108,9 @@
     const playerBox = document.getElementById("shared-player");
 
     let currentQuizId = "";
+    let currentAssignId = "";
+    let currentClassId = "";
+    let loggedStudentUid = "";
     let fullQuizData = null;
     let currentQuestions = [];
     let qIndex = 0;
@@ -123,8 +127,26 @@
       loaderHomeBtn.classList.remove("hidden");
     }
 
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        loggedStudentUid = user.uid;
+        try {
+          const uSnap = await getDoc(doc(db, "users", user.uid));
+          const nick = uSnap.exists() && uSnap.data().imie_ucznia
+            ? uSnap.data().imie_ucznia
+            : (user.displayName ? user.displayName.split(" ")[0] : user.email.split("@")[0]);
+          const nickInput = document.getElementById("shared-student-nick");
+          if (nickInput && !nickInput.value) nickInput.value = nick;
+        } catch (_) {}
+      }
+    });
+
     async function initSharedQuiz() {
-      currentQuizId = new URLSearchParams(window.location.search).get("id") || "";
+      const params = new URLSearchParams(window.location.search);
+      currentQuizId = params.get("id") || "";
+      currentAssignId = params.get("assignId") || "";
+      currentClassId = params.get("classId") || "";
+
       if (!currentQuizId) {
         showNotFound("Brakuje identyfikatora quizu w linku. Poproś kolegę o ponowne skopiowanie pełnego adresu.");
         return;
@@ -150,16 +172,27 @@
 
         const savedNick = localStorage.getItem("apex_student_nick") || "";
         const nickInput = document.getElementById("shared-student-nick");
-        if (nickInput && savedNick) nickInput.value = savedNick;
-
-        const profileBackUrl = fullQuizData.ownerUid
-          ? `profil.html?uid=${encodeURIComponent(fullQuizData.ownerUid)}`
-          : "profil.html";
+        if (nickInput && savedNick && !nickInput.value) nickInput.value = savedNick;
 
         const topBackBtn = document.getElementById("btn-back-to-creator");
         const sumBackBtn = document.getElementById("btn-summary-back-creator");
-        if (topBackBtn) topBackBtn.href = profileBackUrl;
-        if (sumBackBtn) sumBackBtn.href = profileBackUrl;
+
+        if (currentAssignId) {
+          if (topBackBtn) {
+            topBackBtn.href = "klasa.html";
+            topBackBtn.textContent = "⬅️ Wróć do klasy";
+          }
+          if (sumBackBtn) {
+            sumBackBtn.href = "klasa.html";
+            sumBackBtn.textContent = "⬅️ Wróć do klasy";
+          }
+        } else {
+          const profileBackUrl = fullQuizData.ownerUid
+            ? `profil.html?uid=${encodeURIComponent(fullQuizData.ownerUid)}`
+            : "profil.html";
+          if (topBackBtn) topBackBtn.href = profileBackUrl;
+          if (sumBackBtn) sumBackBtn.href = profileBackUrl;
+        }
 
         loaderBox.classList.add("hidden");
         playerBox.classList.remove("hidden");
@@ -240,7 +273,8 @@
         optsEl.appendChild(btn);
       });
     }
-document.getElementById("btn-shared-next").addEventListener("click", async () => {
+
+    document.getElementById("btn-shared-next").addEventListener("click", async () => {
       qIndex++;
       if (qIndex < currentQuestions.length) {
         drawQuestion();
@@ -264,6 +298,9 @@ document.getElementById("btn-shared-next").addEventListener("click", async () =>
               quizId: currentQuizId,
               ownerUid: fullQuizData.ownerUid || "",
               quizTitle: fullQuizData.tytul || "",
+              assignId: currentAssignId || "",
+              classId: currentClassId || "",
+              studentUid: loggedStudentUid || "",
               studentName: studentName,
               score: score,
               total: total,
@@ -272,7 +309,11 @@ document.getElementById("btn-shared-next").addEventListener("click", async () =>
               answersResults: answersResults,
               finishedAtMs: Date.now()
             });
-            if (saveStatusEl) saveStatusEl.textContent = `✅ Wynik zapisany w statystykach jako: ${studentName}`;
+            if (saveStatusEl) {
+              saveStatusEl.textContent = currentAssignId
+                ? `✅ Wynik zadania klasowego zapisany jako: ${studentName}`
+                : `✅ Wynik zapisany w statystykach jako: ${studentName}`;
+            }
           } catch (err) {
             console.warn("Nie udało się zapisać statystyk:", err);
             if (saveStatusEl) saveStatusEl.textContent = "";
@@ -298,7 +339,6 @@ document.getElementById("btn-shared-next").addEventListener("click", async () =>
 
     initSharedQuiz();
   </script>
-
     
 </body>
 </html>
