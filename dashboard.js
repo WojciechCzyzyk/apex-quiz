@@ -109,6 +109,7 @@ onAuthStateChanged(auth, async (user) => {
     if (topbarPlanPill) topbarPlanPill.classList.add("hidden");
     if (topbarCountPill) topbarCountPill.classList.add("hidden");
     if (btnToggleCreator) btnToggleCreator.classList.add("hidden");
+    if (btnNavClasses) btnNavClasses.classList.add("hidden");
     return;
   }
 
