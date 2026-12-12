@@ -1,6 +1,6 @@
 // klasa.js — Logika Wirtualnych Klas (Tryb Nauczyciela i Tryb Ucznia) — APEX Quiz
 import { auth, db } from "./firebase-config.js";
-import { onAuthStateChanged } from "https://gstatic.com";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   doc,
   getDoc,
